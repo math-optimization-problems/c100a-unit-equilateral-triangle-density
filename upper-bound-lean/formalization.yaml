@@ -4,15 +4,18 @@ version: "v0.4"
 project:
   name: "Upper Bound on Planar Sets Avoiding a Unit Equilateral Triangle (C_100a <= 546519445 / 1000000000)"
   description: >-
-    Lean 4.36.0 and Mathlib v4.36.0 formalization proving that every measurable
-    subset of EuclideanSpace R (Fin 2) avoiding unit-side-length equilateral
-    triangles has square upper Banach density over u + [0, L]^2 (matching
-    constants/100a.md), ball upper Banach density, and upper Lebesgue density at
-    most 546519445 / 1000000000 = 0.546519445. Combines a 108-radius,
-    1,032-segment plus Sonine-Lyapunov Bessel J_0 Bochner positivity certificate
-    with three coupled reflection-symmetric probes (38, 40, and 39 points; 164
-    unit equilateral triangles) in (1/36) Z[sqrt(33), i sqrt(3)], 768 exact E(2)
-    congruence transfer blocks, and 19 auxiliary hypermetric inequalities.
+    Lean 4.36.0 and Mathlib v4.36.0 formalization proving that every
+    Borel-measurable subset of EuclideanSpace R (Fin 2) avoiding
+    unit-side-length equilateral triangles has square upper Banach density over
+    u + [0, L]^2 (C_100a_square, matching constants/100a.md), ball upper Banach
+    density (C_100a), and upper Lebesgue density at most
+    546519445 / 1000000000 = 0.546519445. Combines a 108-radius
+    (r_m^2 in Q(sqrt(33))), 1,032-segment plus Sonine-Lyapunov Bessel J_0
+    Bochner positivity certificate with three coupled probes having involutive
+    Euclidean symmetries (38, 40, and 39 points; two reflection-symmetric and
+    one half-turn-symmetric; 164 unit equilateral triangles) in
+    (1/36) Z[sqrt(33), i sqrt(3)], 768 exact E(2) congruence transfer blocks,
+    and 19 auxiliary hypermetric inequalities.
   authors:
     - "G. Du"
   license: "CC-BY-NC-SA-4.0"
@@ -33,10 +36,10 @@ sources:
   - title: "The density of planar sets avoiding unit distances"
     authors:
       - "Gergely Ambrus"
-      - "Adrian Csiszarik"
-      - "Mate Matolcsi"
-      - "Daniel Varga"
-      - "Pal Zsamboki"
+      - "Adrián Csiszárik"
+      - "Máté Matolcsi"
+      - "Dániel Varga"
+      - "Pál Zsámboki"
     id: "doi:10.1007/s10107-023-02012-9"
     type: "paper"
     location: "Mathematical Programming 207 (2024), 303-327"
@@ -67,30 +70,72 @@ sources:
     relationship: "background"
     author_endorsement: "not-contacted"
     note: "Background on harmonic-analytic and combinatorial bounds for distance-avoiding sets."
+  - title: "A recursive Lovász theta number for simplex-avoiding sets"
+    authors:
+      - "David Castro-Silva"
+      - "Fernando Mario de Oliveira Filho"
+      - "Lucas Slot"
+      - "Frank Vallentin"
+    id: "doi:10.1090/proc/15940"
+    type: "paper"
+    location: "Proceedings of the American Mathematical Society 150 (2022), 3307-3322"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Prior bound [CSOSV2022] (approx. 0.64355)."
+  - title: "Applications of the geometric fractional chromatic number to problems in geometry"
+    authors:
+      - "Dániel Varga"
+    id: "https://ems.press/content/serial-article-files/54359#page=39"
+    type: "paper"
+    location: "Oberwolfach Report 21/2026, pp. 1341-1344"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Announces the 9/16 upper bound ([Varga2026], Theorem 4)."
+  - title: "New bounds on simplex-avoiding sets in two dimensions"
+    authors:
+      - "Dániel Czifra"
+      - "Ádám Dúcz"
+      - "Péter Madarasi"
+      - "Dániel Varga"
+      - "Pál Zsámboki"
+    id: "arXiv:2611.23097"
+    type: "paper"
+    location: "https://arxiv.org/abs/2611.23097"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Prior published/preprint bounds 5/8 and 9/16 ([CDMVZ2026])."
   - title: "A joint 36-point and 28-point upper bound for planar sets avoiding a unit equilateral triangle"
     authors:
-      - "Andre Rohrig"
+      - "André Röhrig"
     id: "https://github.com/AndreRoehrig/optimization-constants-certificates/tree/cc69a9e677b76c47e353db26b5dd86a19e188eea/unit-equilateral-density-joint"
     type: "other"
     location: "https://github.com/AndreRoehrig/optimization-constants-certificates/tree/cc69a9e677b76c47e353db26b5dd86a19e188eea/unit-equilateral-density-joint"
-    relationship: "background"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
-    note: "Prior joint-probe upper bound 0.547646912173* (36-point and 28-point probes with 80 congruence transfers)."
+    note: >-
+      Prior joint-probe upper bound 0.547646912173* (periodic densities;
+      36-point X36 and 28-point probes with 80 congruence transfers). X36 builds
+      on the 25-point union incorporating vertices from L. Eriksson ([Eri100a2026],
+      MIT), R. Pinho ([Pin2026], MIT), Milo ([Mil2026]), and A. Röhrig; see
+      THIRD_PARTY_NOTICES.md.
   - title: "Triple-probe Q(sqrt(33)) and Bochner-Fourier upper bound for planar sets avoiding a unit equilateral triangle"
     authors:
-      - "Sonny"
+      - "Sonny (@SonnyChecksIn)"
     id: "https://github.com/SonnyChecksIn/unit-triangle-density-100a/tree/f6fcf2da04493caa564b45b05d9116cc574c9f7a"
     type: "other"
     location: "https://github.com/SonnyChecksIn/unit-triangle-density-100a/tree/f6fcf2da04493caa564b45b05d9116cc574c9f7a"
     relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
-      Prior triple-probe configuration in (1/36) Z[sqrt(33), i sqrt(3)] (36, 36,
-      and 33 points; 329 transfers; 94 Bessel radii) giving
-      546540641/1000000000 = 0.546540641*. The present formalization extends
-      this multi-probe lattice setup to 38, 40, and 39 points, 768 transfers,
-      and 108 radii with all Lean 4.36.0 proofs written independently without
-      reusing code from that repository.
+      Prior triple-probe configuration in (1/36) Z[sqrt(33), i sqrt(3)] (X36 of
+      36 points, D36 of 36 points, and D19_refl33 of 33 points; 329 transfers;
+      94 Bessel radii; CC-BY-NC-SA-4.0) giving 546540641/1000000000 = 0.546540641*.
+      D36 and D19_refl33 extend G. Du's prior 19-point Moser-ring D19 (daec52a).
+      The present formalization extends those three probes to 38, 40, and 39
+      points, 768 transfers, and 108 radii; upstream geometric coordinate
+      provenance and preserved MIT license notices (Eriksson, Pinho) are
+      documented in THIRD_PARTY_NOTICES.md and LICENSES/. The Lean 4.36.0 proof
+      modules are written separately without copying code from that repository.
   - title: "Five auxiliary inequalities for planar unit equilateral triangle avoidance"
     authors:
       - "D. Wright"
@@ -99,7 +144,7 @@ sources:
     location: "https://github.com/d3lefts/d3lefts/tree/d74b772e98e05bcd89232a6cac1ab87b68ffdc54/research/unit-triangle-density/2026-12-15"
     relationship: "background"
     author_endorsement: "not-contacted"
-    note: "Prior candidate bound 0.546537737493* refining [Son2026f] with five auxiliary inequalities."
+    note: "Prior candidate bound 0.546537737493* ([NW2026-100a], NIGHTFALL) refining [Son2026f] with five auxiliary inequalities."
   - title: "Optimization Problems: Constant 100a (Unit-Equilateral-Triangle-Avoiding Planar Density)"
     contributors:
       - name: "Damek Davis"
@@ -113,15 +158,18 @@ sources:
     location: "https://github.com/teorth/optimizationproblems/blob/main/constants/100a.md"
     relationship: "background"
     author_endorsement: "not-contacted"
-    note: "Reference entry tracking lower and upper bounds for C_100a."
+    note: "Reference entry tracking lower and upper bounds for C_100."
 
 related_formalizations:
   - id: "https://github.com/math-optimization-problems/c100a-unit-equilateral-triangle-density/tree/daec52a64fc1e4d487759c9a8457801e6a407dfa/upper-bound-lean"
     relationship: "supersedes"
-    note: "Prior Lean 4.36.0 formalization by G. Du proving C_100a <= 5494172 / 10000000 = 0.5494172 via a 19-point Moser-ring probe."
+    note: "Prior version of this repository (by G. Du) proving C_100a_square, C_100a <= 5494172 / 10000000 = 0.5494172 via a 19-point Moser-ring probe."
   - id: "https://github.com/AndreRoehrig/optimization-constants-certificates/tree/cc69a9e677b76c47e353db26b5dd86a19e188eea/unit-equilateral-density-joint"
     relationship: "independent"
-    note: "Independent Lean 4.36.0 formalization of the prior 0.547646912173* joint-probe bound."
+    note: "Independent Lean 4.36.0 formalization (by André Röhrig, per constants/100a.md) of the prior 0.547646912173* joint-probe bound for periodic densities; uses native_decide for its finite and radial certificate checks."
+  - id: "https://github.com/lluiseriksson/equilateral-triangle-density-c100/tree/19384005f81dc6a36a0f7da86d6a802f23c615f5"
+    relationship: "independent"
+    note: "Contains a partial Init-only Lean 4.36.0 clearing layer for the 0.552712* bound ([Eri100a2026], per constants/100a.md)."
 
 automation:
   methods:
@@ -153,12 +201,21 @@ status:
 
 fidelity:
   divergences: >-
-    Challenge.lean states squareUpperBanachDensity over axis-aligned closed
-    squares u + [0, L]^2, ball upperBanachDensity over open balls Metric.ball x R,
-    and origin-centered upperDensity over Mathlib's EuclideanSpace R (Fin 2) and
-    Lebesgue volume, using Filter.limsup and Real sSup. Lower-bound constructions
-    and higher-dimensional generalizations are omitted, and offline numerical
-    search for the certificate constants is not formalized.
+    (1) Borel vs. Lebesgue measurability: MeasurableSet A in Challenge.lean
+    uses Mathlib's default Borel MeasurableSpace instance on
+    EuclideanSpace R (Fin 2), whereas constants/100a.md quantifies over
+    Lebesgue-measurable sets. Extending the bound to Lebesgue-measurable sets
+    is an unformalized corollary (choose a Borel subset B subset A with A \ B
+    null, e.g. via NullMeasurableSet.exists_measurable_subset_ae_eq, preserving
+    triangle avoidance and all densities). (2) Naming: C_100a_square denotes
+    the square upper Banach density supremum over u + [0, L]^2 matching
+    constants/100a.md, whereas C_100a denotes the ball upper Banach density
+    supremum over open balls Metric.ball x R; both are bounded in
+    TargetStatement, and equality of the two suprema is not proved.
+    (3) Lower-bound constructions, higher-dimensional generalizations, and
+    offline numerical search for the certificate constants are not formalized.
+    Several internal modules carry private import edges solely to throttle
+    parallel lake build memory.
 
 review:
   status: "unreviewed"
@@ -170,9 +227,11 @@ alignment:
       lean: "C100a.c100a_upper_bound"
       module: "Solution"
       status: "proved"
-      note: "Proves both square and ball upper Banach density bounds, origin-centered upper density, and suprema C_100a_square, C_100a <= 546519445 / 1000000000."
+      note: "Proves square and ball upper Banach density bounds, origin-centered upper density, and suprema C_100a_square, C_100a <= 546519445 / 1000000000 for Borel-measurable sets."
 
 acknowledgements: >-
   Built on Lean 4.36.0 and Mathlib v4.36.0, adapting the Bochner-positivity and
   finite-configuration averaging framework of de Oliveira Filho and Vallentin
-  (2010), Bachoc, Passuello, and Thiery (2015), and Ambrus et al. (2024).
+  (2010), Bachoc, Passuello, and Thiery (2015), and Ambrus et al. (2024), and
+  extending upstream geometric configurations from G. Du, André Röhrig,
+  Lluís Eriksson, Ricardo Pinho, Milo, and Sonny (see THIRD_PARTY_NOTICES.md).
