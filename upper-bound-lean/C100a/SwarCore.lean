@@ -1,16 +1,5 @@
 module
 
-/-!
-# Borrow-Free 64-Lane SWAR-in-GMP Sum-Over-Subsets Kernel (`C_100a v2`)
-
-Packs 64 unsigned 64-bit lanes into a single 4096-bit GMP `Nat` (each lane bounded strictly
-below `2^63` via `laneBias = 2^62`), enabling:
-1. Lane-exact parallel addition (`a + b`) and subtraction (`a - b`) in ONE GMP op.
-2. Borrow-free parallel `≤ lim` across all 64 lanes simultaneously in ONE GMP subtraction + bitwise mask:
-   `((limitVec lim - w) ||| forbHigh) &&& highBitsMask == highBitsMask`
-   iff for every `i < 64`, either bit `64*i + 63` of `forbHigh` is `1` (triangle-forbidden)
-   or `laneGet w i ≤ lim`.
--/
 
 @[expose] public section
 
@@ -21,11 +10,9 @@ def laneMod : Nat := 2 ^ 64
 def laneHalf : Nat := 2 ^ 63
 def laneBias : Nat := 2 ^ 62
 
-/-- Extract lane `i` (64-bit unsigned integer) from a packed 4096-bit `Nat`. -/
 def laneGet (w i : Nat) : Nat :=
   (w >>> (64 * i)) % laneMod
 
-/-- Repeat a 64-bit constant `v` across `n` adjacent 64-bit lanes. -/
 def repLane (v : Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => v + (repLane v n <<< 64)
@@ -34,7 +21,6 @@ def highBitsMask : Nat := repLane laneHalf 64
 
 def limitVec (lim : Nat) : Nat := repLane (laneHalf + lim) 64
 
-/-- Borrow-free 64-lane parallel check: every non-forbidden lane `i < 64` has `laneGet w i ≤ lim`. -/
 def swarCheck64 (w forbHigh lim : Nat) : Bool :=
   decide (lim < laneHalf) &&
   ((((limitVec lim - w) ||| forbHigh) &&& highBitsMask) == highBitsMask)
@@ -111,9 +97,6 @@ theorem le_of_laneGet_le :
     have hmul : 2 ^ 64 * (b / 2 ^ 64) ≤ 2 ^ 64 * (a / 2 ^ 64) := Nat.mul_le_mul_left _ hdiv
     omega
 
-/-- Exact lane-wise addition without inter-lane carry:
-if `laneGet a j + laneGet b j < 2^64` for every `j < n`, then `laneGet (a + b) i = laneGet a i + laneGet b i`
-and `a + b < 2^(64*n)`. -/
 theorem laneGet_add_no_carry :
     ∀ (n a b : Nat), a < 2 ^ (64 * n) → b < 2 ^ (64 * n) →
       (∀ j < n, laneGet a j + laneGet b j < 2 ^ 64) →
@@ -152,9 +135,6 @@ theorem laneGet_add_no_carry :
       rw [laneGet_succ, laneGet_succ, laneGet_succ, hdiv_add]
       exact hrec.2 j (by omega)
 
-/-- Exact lane-wise subtraction without inter-lane borrow:
-if every lane `j < n` satisfies `laneGet b j ≤ laneGet a j` and `a, b < 2^(64*n)`,
-then `laneGet (a - b) i = laneGet a i - laneGet b i` for every `i < n`. -/
 theorem laneGet_sub_no_borrow :
     ∀ (n a b : Nat), a < 2 ^ (64 * n) → b < 2 ^ (64 * n) →
       (∀ j < n, laneGet b j ≤ laneGet a j) →
@@ -188,9 +168,6 @@ theorem laneGet_sub_no_borrow :
       exact ih (a / 2 ^ 64) (b / 2 ^ 64) (div_two_pow64_lt ha) (div_two_pow64_lt hb)
         (fun k hk => by simpa [laneGet_succ] using hle (k + 1) (by omega)) j (by omega)
 
-/-- Soundness of `swarCheck64`: if every lane of `w` is `< 2^63` and `w < 2^4096`, then
-`swarCheck64 w forbHigh lim = true` implies that for every `i < 64`, either bit `64*i + 63` of
-`forbHigh` is `true` (triangle-forbidden) or `laneGet w i ≤ lim`. -/
 theorem swarCheck64_sound {w forbHigh lim : Nat}
     (hw_lt : w < 2 ^ (64 * 64)) (hw_lanes : ∀ i < 64, laneGet w i < laneHalf)
     (hok : swarCheck64 w forbHigh lim = true) :
@@ -239,14 +216,9 @@ theorem swarCheck64_sound {w forbHigh lim : Nat}
       exact Bool.false_ne_true hbit_lane
   | inr hforb => exact Or.inl hforb
 
-/-- Generalized borrow-free 64-lane parallel check with per-lane variable upper-bound vector `limVec`
-(where lane `i < 64` of `limVec` stores `2^63 + L_i` with `L_i < 2^63`). -/
 def swarCheck64Vec (w forbHigh limVec : Nat) : Bool :=
   ((((limVec - w) ||| forbHigh) &&& highBitsMask) == highBitsMask)
 
-/-- Soundness of `swarCheck64Vec`: if every lane `j < 64` has `laneGet w j < 2^63` and
-`laneGet limVec j = 2^63 + limFn j` with `limFn j < 2^63`, then `swarCheck64Vec w forbHigh limVec = true`
-implies `testBit forbHigh (64*i + 63) = true ∨ laneGet w i ≤ limFn i` for every `i < 64`. -/
 theorem swarCheck64Vec_sound {w forbHigh limVec : Nat} {limFn : Nat → Nat}
     (hw_lt : w < 2 ^ (64 * 64)) (hw_lanes : ∀ i < 64, laneGet w i < laneHalf)
     (hlv_lt : limVec < 2 ^ (64 * 64)) (hlv_lanes : ∀ i < 64, laneGet limVec i = laneHalf + limFn i ∧ limFn i < laneHalf)
@@ -285,34 +257,26 @@ theorem swarCheck64Vec_sound {w forbHigh limVec : Nat} {limFn : Nat → Nat}
       exact Bool.false_ne_true hbit_lane
   | inr hforb => exact Or.inl hforb
 
-/-! ## Arbitrary Power-of-Two Lane Width (`2^k` × 64-bit) SWAR-in-GMP Primitives -/
 
-/-- Duplicate `x` `2^k` times at initial bit-stride `stride` (`k` shifts + ORs, `O(k)` GMP ops). -/
 def dupPow2 : Nat → Nat → Nat → Nat
   | _, 0, x => x
   | stride, k + 1, x => dupPow2 (2 * stride) k (x ||| (x <<< stride))
 
-/-- Repeat a 64-bit value `v` across `2^k` lanes via `k` doublings. -/
 def repLane2 (v k : Nat) : Nat := dupPow2 64 k v
 
 def capBiasVal : Nat := 2305843009213693952
 
-/-- Generalized borrow-free `n`-lane parallel check with caller-supplied `hMask = repLane2 laneHalf k`. -/
 def swarCheckVecFast (hMask w forbHigh limVec : Nat) : Bool :=
   ((((limVec - w) ||| forbHigh) &&& hMask) == hMask)
 
-/-- Bitmask selecting all 64-bit lanes `i < 2^k` whose bit `b` (`b < k`) is `0`. -/
 def lowMaskPow2 (k b : Nat) : Nat :=
   dupPow2 (128 <<< b) (k - 1 - b) ((1 <<< (64 <<< b)) - 1)
 
-/-- High-bit (`64*i + 63`) mask for all lanes `i < 2^k` whose bit `b` (`b < k`) is `1`. -/
 def bitHighPow2 (k b hMask : Nat) : Nat :=
   (lowMaskPow2 k b <<< (64 <<< b)) &&& hMask
 
-/-- Single in-word Yates SOS butterfly along bit `b` (`m = lowMaskPow2 k b`, `sh = 64 <<< b`). -/
 def sosStepW (m sh x : Nat) : Nat := x + ((x &&& m) <<< sh)
 
-/-- Precomputed 12-bit (`4096`-lane, 262,144-bit) SWAR constants (built once in `.olean`). -/
 def hMask12 : Nat := repLane2 laneHalf 12
 def cbVec12 : Nat := repLane2 capBiasVal 12
 def lm12_0 : Nat := lowMaskPow2 12 0
@@ -334,7 +298,6 @@ def bh12List : List Nat :=
    bitHighPow2 12 6 hMask12, bitHighPow2 12 7 hMask12, bitHighPow2 12 8 hMask12,
    bitHighPow2 12 9 hMask12, bitHighPow2 12 10 hMask12, bitHighPow2 12 11 hMask12]
 
-/-- Precomputed bridge SWAR masks for `k = 6` (`P1`), `9` (`P0`), `11` (`P2`). -/
 def hMask6 : Nat := repLane2 laneHalf 6
 def rMask6 : Nat := repLane2 1 6
 def ttbMask6 : Nat := repLane2 (3 * laneBias) 6
@@ -350,7 +313,6 @@ def rMask11 : Nat := repLane2 1 11
 def ttbMask11 : Nat := repLane2 (3 * laneBias) 11
 def bh11List : List Nat := (List.range 11).map fun b => bitHighPow2 11 b hMask11
 
-/-- Full 12-bit (`4096`-lane) in-word Yates SOS in 12 GMP steps. -/
 def sos12W (x : Nat) : Nat :=
   let x := x + ((x &&& lm12_0) <<< 64)
   let x := x + ((x &&& lm12_1) <<< 128)
@@ -365,19 +327,16 @@ def sos12W (x : Nat) : Nat :=
   let x := x + ((x &&& lm12_10) <<< 65536)
   x + ((x &&& lm12_11) <<< 131072)
 
-/-- High-bit mask for all lanes `i` containing `pat` (`pat &&& i == pat`), using precomputed `bms` and `hAll`. -/
 def patHighAux : List Nat → Nat → Nat → Nat
   | [], _, acc => acc
   | bm :: rest, p, acc => patHighAux rest (p >>> 1) (if (p &&& 1) == 1 then acc &&& bm else acc)
 
 def patHighW (bms : List Nat) (hAll pat : Nat) : Nat := patHighAux bms pat hAll
 
-/-- Check every lane of `w` (`2^k` lanes) is strictly `< 2^62` and `w < 2^(64 * 2^k)`. -/
 def allLanesLt62N (totBits ttbMask w : Nat) : Bool :=
   decide (w < 1 <<< totBits) && ((w &&& ttbMask) == 0)
 
 
-/-! ## Knuth Delta-Swap (12-bit / 4096-lane) & Overflow Masks -/
 def totBits12 : Nat := 262144
 def top4Mask12 : Nat := repLane2 ((1 <<< 64) - (1 <<< 60)) 12
 def top16Mask12 : Nat := repLane2 ((1 <<< 64) - (1 <<< 48)) 12

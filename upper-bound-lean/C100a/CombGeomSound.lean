@@ -3,9 +3,6 @@ module
 public import C100a.CombAvgHelpers
 import Mathlib.Tactic
 
-/-!
-# Soundness of `probeGeomP{0,1,2}Ok`, `pairsAndHmOk`, and Transfer Cancellation (`C_100a v2.1`)
--/
 
 @[expose] public section
 
@@ -14,7 +11,6 @@ namespace C100a
 open MeasureTheory Real Set Finset
 open scoped Classical
 
-/-! ## 1. `bitsOfMask` & Unit-Triangle Freeness -/
 
 lemma bitsOfMask_mem : ∀ (k m b : Nat) (acc : List Nat) (x : Nat),
     x ∈ bitsOfMask k m b acc ↔ x ∈ acc ∨ (b ≤ x ∧ x < b + k ∧ Nat.testBit m (x - b) = true)
@@ -189,7 +185,6 @@ lemma probe_tri_free {S' : Set (ℝ × ℝ)} (hfree : AvoidsUnitTri2 S') {p : Na
   · intro q hq; have h := of_decide_eq_true (Bool.and_eq_true _ _ |>.mp (hlr_all q hq)).1
     simp only [Nat.shiftLeft_eq, Nat.one_mul] at h; exact ⟨h.2.1, h.2.2⟩
 
-/-! ## 2. Singleton/Pair Decomposition (`spWMC` & `spWMCL`) -/
 
 noncomputable def spItemsOf (p : Nat) (sing : List Int) (pairs : List (Nat × Nat × Int)) : List (ℝ × List (ℝ × ℝ)) :=
   let cs := probeCoords p
@@ -338,7 +333,6 @@ lemma probe_sp_eval (S' : Set (ℝ × ℝ)) {p kB : Nat} (hp : p < 3)
     have := of_decide_eq_true (List.all_eq_true.mp hpairs_w q hq); simpa [Nat.shiftLeft_eq] using this
   have hsing_get : ∀ i < n, (sing.getD i 0).natAbs < 2 ^ 44 := fun i hi => by
     rw [list_getD_eq_getElem _ _ (by omega)]; exact hsing_wb _ (List.getElem_mem _)
-  -- Helper: evaluate indicator of `v` in `S'`
   let indV : Nat → Bool := fun v => decide (rigid2 t θ refl (ptV2 (cs.getD v (0,0,0,0))) ∈ S')
   have hbit_mc : ∀ i < nC, Nat.testBit mc i = indV i := fun i hi => by
     have hi' : i < probeNC p := hi
@@ -353,7 +347,6 @@ lemma probe_sp_eval (S' : Set (ℝ × ℝ)) {p kB : Nat} (hp : p < 3)
     rw [testBit_compressBits, testBit_maskOfPts] at hcb
     simp only [List.map_cons, List.getD_cons_zero] at hcb
     exact hcb
-  -- `evalWM (unpackWMSparse spC) mc` and `evalWM (unpackWMSparse spCL) mCL` via `mergeAllWM_sound` + `checkWMZero_sound`
   have hmk_sing : ∀ (k : Nat) (w : Int), w.natAbs < 2 ^ 44 →
       let pn := addLanePN (0, 0) (k &&& 4095) w
       pn.1 < 2 ^ (64 * 2 ^ 12) ∧ pn.2 < 2 ^ (64 * 2 ^ 12) ∧ ∀ i < 2 ^ 12, laneGet pn.1 i < 2 ^ 44 ∧ laneGet pn.2 i < 2 ^ 44 := fun k w hw => by
@@ -375,7 +368,6 @@ lemma probe_sp_eval (S' : Set (ℝ × ℝ)) {p kB : Nat} (hp : p < 3)
     by_contra h; push Not at h; have hm := Nat.mul_le_mul h h; clear * - hm hnn; omega
   have hlen_n : ∀ s : List (Nat × List (Nat × Nat)), (unpackWMSparseNeg s).length = s.length := fun s => by
     induction s with | nil => rfl | cons e r ih => rcases e with ⟨_, _⟩; simp [unpackWMSparseNeg, ih]
-  -- Evaluate `pLC` (sing on C + pairs on C×C)
   let sLC := (List.range nC).foldl (fun acc i => let w := sing.getD i 0; if w == 0 then acc else
     let k := 1 <<< i; let pn := addLanePN (0, 0) (k &&& 4095) w; (k >>> 12, pn.1, pn.2) :: acc) []
   let pLC := pairs.foldl (fun acc (i, j, w) => if w != 0 && i < nC && j < nC then
@@ -453,7 +445,6 @@ lemma probe_sp_eval (S' : Set (ℝ × ℝ)) {p kB : Nat} (hp : p < 3)
       simp only [wmCoeff, (hmC2_c k).1, (hmC2_c k).2, List.flatten_cons, List.flatten_nil, List.append_nil, wmCoeffP_append, wmCoeffN_append, (hmC1_c k).1, (hmC1_c k).2, hpLC_fl, Int.natCast_add] at hz
       have hn' := unpackWMSparseNeg_coeff spC k; simp only [wmCoeff] at hn' ⊢; clear * - hz hn'; omega
     rw [evalWM_eq_of_wmCoeff_eq hcf mc, pe1, se1]; simp [evalWM]
-  -- Evaluate `pLCL` (sing on L + pairs on L×L, C×L, L×C)
   let sLCL := (List.range nL).foldl (fun acc j => let w := sing.getD (nC + j) 0; if w == 0 then acc else
     let k := 1 <<< findIdx lOrd j; let pn := addLanePN (0, 0) (k &&& 4095) w; (k >>> 12, pn.1, pn.2) :: acc) []
   let pLCL := pairs.foldl (fun acc (i, j, w) =>
@@ -596,7 +587,6 @@ lemma probe_sp_eval (S' : Set (ℝ × ℝ)) {p kB : Nat} (hp : p < 3)
       simp only [wmCoeff, (hmCL2_c k).1, (hmCL2_c k).2, List.flatten_cons, List.flatten_nil, List.append_nil, wmCoeffP_append, wmCoeffN_append, (hmCL1_c k).1, (hmCL1_c k).2, hpLCL_fl, Int.natCast_add] at hz
       have hn' := unpackWMSparseNeg_coeff spCL k; simp only [wmCoeff] at hn' ⊢; clear * - hz hn'; omega
     rw [evalWM_eq_of_wmCoeff_eq hcf, pe2 useR, se2 useR]; simp [evalWM]
-  -- Match mirrored CL pairs to CR pairs via `hnp_eq` (`normPairsPN id = normPairsPN sym`)
   have hnp1 := normPairs_fold_spec n hdims.2.2.2.2 id pairs (0, 0) 1 (pnBounded_zero 1 (by decide)) (le_trans (Nat.add_le_add_left (Nat.mul_le_mul_right (2 ^ 44) hlens.1.le) 1) (by decide)) fun q hq => by
     have h1 := hpairs_ok q hq; have h2 := hpairs_wb q hq
     simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h1 ⊢
@@ -696,7 +686,6 @@ lemma probe_sp_eval (S' : Set (ℝ × ℝ)) {p kB : Nat} (hp : p < 3)
           simp only [isCR, isL, isR, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hnm ⊢; omega)]
     refine Finset.sum_congr rfl fun u hu => Finset.sum_congr rfl fun v hv => ?_
     rw [← hnp_diff u (Finset.mem_range.mp hu) v (Finset.mem_range.mp hv)]
-  -- Combine singletons & pairs
   have hsing_tot :
       ((List.range nC).map fun i => if indV i then sing.getD i 0 else 0).sum +
       ((List.range nL).map fun j => if indV (nC + j) then sing.getD (nC + j) 0 else 0).sum +

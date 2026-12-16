@@ -3,15 +3,11 @@ module
 public import C100a.SwarProbeBridge
 import Mathlib.Tactic
 
-/-!
-# Soundness of `checkSwarShard12`, `checkBridgeShard`, `sideToWM`, `checkAggShard` (`C_100a v2.1`)
--/
 
 @[expose] public section
 
 namespace C100a
 
-/-! ## 1. `Nat` Word-Sum Helpers & `evalWM` Congruence -/
 
 def wmRawP (wm : List (Nat × Nat × Nat)) (k : Nat) : Nat :=
   (wm.map fun e => if e.1 == k then e.2.1 else 0).sum
@@ -95,7 +91,6 @@ theorem laneGet_zero_of_lt_pow {N x i : Nat} (hx : x < 2 ^ (64 * N)) (hi : N ≤
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) (by omega)))
   · rw [Nat.zero_testBit]; exact Nat.testBit_lt_two_pow (lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos 64)) (Nat.pow_le_pow_right (by omega) (by omega)))
 
-/-! ## 2. `checkBridgeShard_sound` -/
 
 theorem evalMCFromSos_eq (mcUnp : List (Nat × Nat × Nat))
     (hok : ∀ e ∈ mcUnp, e.2.1 < 2 ^ (64 * 2 ^ 12) ∧ e.2.2 < 2 ^ (64 * 2 ^ 12) ∧
@@ -352,7 +347,6 @@ theorem checkBridgeShard_sound (kB : Nat) (cTris symC : List Nat) (c2l1 : List (
       rw [hcapL_eq, hcapR_eq, evalMCFromSos_eq _ hmc_ok mc] at hcb
       exact ⟨h1.1, h1.2.1, by rw [add_assoc]; exact le_sub_iff_add_le'.mp hcb⟩
 
-/-! ## 3. `scatterSwaps_spec`, `sliceHiRec_spec`, `sideToWM_sound`, `checkAggShard_sound` -/
 
 private theorem listSwap_invol (xs : List Nat) {i j : Nat} (hi : i < xs.length) (hj : j < xs.length) :
     listSwap (listSwap xs i j) i j = xs := by

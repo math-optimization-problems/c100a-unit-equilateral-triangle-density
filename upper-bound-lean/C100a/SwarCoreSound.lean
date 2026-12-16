@@ -5,12 +5,6 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Tactic
 import C100a.Defs
 
-/-!
-# Soundness Proofs for Arbitrary `2^k`-Lane SWAR-in-GMP Primitives (`C100a.SwarCore`)
-
-Covers `dupPow2`, `repLane2`, `mul_repLane2_one`, `swarCheckVecFast`, `allLanesLt62N`,
-`lowMaskPow2`, `bitHighPow2`, `patHighW`, `sosStepW`, and `sos12W` (4096-lane in-word Yates SOS).
--/
 
 @[expose] public section
 

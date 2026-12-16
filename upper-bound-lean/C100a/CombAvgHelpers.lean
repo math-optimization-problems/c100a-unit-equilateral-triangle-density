@@ -5,9 +5,6 @@ public import C100a.CombGeomCheck
 public import C100a.E2Avg
 import Mathlib.Tactic
 
-/-!
-# `e2Avg` Linearity, `maskOfPts`, `addLanePN`, and Transfer Cancellation (`C_100a v2.1`)
--/
 
 @[expose] public section
 
@@ -16,7 +13,6 @@ namespace C100a
 open MeasureTheory Real Set Finset
 open scoped Classical
 
-/-! ## 1. `e2Avg` Linearity, Integrability & Bounds -/
 
 def PatItemsOk (M : List (ℝ × List (ℝ × ℝ))) : Prop :=
   ∀ it ∈ M, it.2 ≠ [] ∧ ∀ p ∈ it.2, sqDist2 p (0, 0) ≤ 25
@@ -159,7 +155,6 @@ lemma e2Avg_evalPatItems_le_const {S' : Set (ℝ × ℝ)} {x₀ : ℝ × ℝ} {R
     field_simp [Real.pi_ne_zero]; ring
   exact (mul_le_mul_of_nonneg_left (add_le_add (hθ_le false) (hθ_le true)) (by positivity)).trans_eq hfin
 
-/-! ## 2. `maskOfPts`, `subsetPts`, `evalMonoWNZ`, & Transfer Cancellation -/
 
 def subsetPts (pts : List (ℝ × ℝ)) (k : Nat) : List (ℝ × ℝ) :=
   (List.range pts.length).filterMap fun i => if Nat.testBit k i then some (pts.getD i (0, 0)) else none
@@ -273,7 +268,6 @@ lemma e2Avg_monoItemsNZ_cong (S' : Set (ℝ × ℝ)) {u v : List (ℝ × ℝ)}
       · rintro ⟨p', ⟨i, hi, hopt⟩, rfl⟩; split_ifs at hopt with hbi
         cases hopt; exact ⟨i, by omega, by simp only [hbi, ↓reduceIte, Option.some.injEq]; exact (hmap i hi).symm⟩).symm
 
-/-! ## 3. `addLanePN` Carry-Free Semantics -/
 
 def pnBounded (B : Nat) (pn : Nat × Nat) : Prop :=
   pn.1 < 2 ^ (64 * 2 ^ 12) ∧ pn.2 < 2 ^ (64 * 2 ^ 12) ∧
@@ -324,7 +318,6 @@ lemma addLanePN_spec {B D : Nat} {pn : Nat × Nat} {idx : Nat} {dv : Int}
     refine ⟨⟨hpn.1, ha.1, fun i hi => ⟨Nat.lt_of_lt_of_le (hpn.2.2 i hi).1 (Nat.le_add_right _ _), by dsimp only; rw [ha.2 i hi, hsg i hi]; have h2 := (hpn.2.2 i hi).2; split_ifs <;> (clear * - h2 hv; omega)⟩⟩, fun i hi => ?_⟩
     rw [ha.2 i hi, hsg i hi]; split_ifs <;> (clear * - hnn; omega)
 
-/-! ## 4. `pqIdxAux` Soundness & `probePts` Helpers -/
 
 lemma pqIdxAux_eq : ∀ (xs : List (Int × Int)) (off : Nat) (p q : Int) (k : Nat),
     pqIdxAux xs off p q = Int.ofNat k →
@@ -375,7 +368,6 @@ theorem probe_sym_isom (p : Nat) (hp : p < 3) :
   obtain ⟨_, t₀, θ₀, r₀, hm⟩ := exists_rigid2_of_checkPairListCong (List.all_eq_true.mp hchk p (List.mem_range.mpr hp))
   exact ⟨t₀, θ₀, r₀, fun i hi => by have := hm i hi; simpa [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi] using this⟩
 
-/-! ## 5. Probe Masks (`mcOf`, `mlOf`, `mrOf`) & `sym` Identity -/
 
 noncomputable def mcPts (p : Nat) : List (ℝ × ℝ) :=
   (List.range (probeNC p)).map fun i => ptV2 ((probeCoords p).getD i (0,0,0,0))

@@ -6,21 +6,11 @@ public import Mathlib.Data.Real.Basic
 public import Mathlib.Tactic
 import C100a.PlaneGeom
 
-/-!
-# Pointwise Hypermetric Inequality for `{0, 1}` Indicator Functions (`C_100a v2`)
-
-For any finite index set `Fin m`, integer weights `b : Fin m → ℤ`, and `{0, 1}`-valued
-indicator `ind : Fin m → ℝ` (`∀ i, ind i = 0 ∨ ind i = 1`), the weighted sum
-`S = ∑ i, (b i : ℝ) * ind i` is an integer, hence `0 ≤ S * (S - 1)`.
-Expanding `S^2 - S` using `ind i ^ 2 = ind i` yields:
-`0 ≤ ∑ i, ((b i * (b i - 1) : ℤ) : ℝ) * ind i + ∑ i, ∑ j with i < j, (2 * (b i * b j : ℤ) : ℝ) * (ind i * ind j)`.
--/
 
 @[expose] public section
 
 namespace C100a
 
-/-- Every integer `z : ℤ` satisfies `0 ≤ z * (z - 1)`. -/
 lemma int_mul_sub_one_nonneg (z : ℤ) : (0 : ℤ) ≤ z * (z - 1) := by
   rcases le_or_gt z 0 with h | h
   · have : z - 1 ≤ 0 := by omega
@@ -28,9 +18,6 @@ lemma int_mul_sub_one_nonneg (z : ℤ) : (0 : ℤ) ≤ z * (z - 1) := by
   · have : 0 ≤ z - 1 := by omega
     exact mul_nonneg (by omega) this
 
-/-- Pointwise hypermetric inequality on any `{0, 1}` indicator `ind : Fin m → ℝ`:
-for arbitrary integer weights `b : Fin m → ℤ`,
-`0 ≤ ∑ i, (b i * (b i - 1) : ℝ) * ind i + ∑ i, ∑ j ∈ Finset.univ.filter (fun j => i < j), (2 * b i * b j : ℝ) * (ind i * ind j)`. -/
 theorem hypermetric_pointwise {m : ℕ} (b : Fin m → ℤ) (ind : Fin m → ℝ)
     (hind : ∀ i : Fin m, ind i = 0 ∨ ind i = 1) :
     (0 : ℝ) ≤ ∑ i : Fin m, ((b i * (b i - 1) : ℤ) : ℝ) * ind i +

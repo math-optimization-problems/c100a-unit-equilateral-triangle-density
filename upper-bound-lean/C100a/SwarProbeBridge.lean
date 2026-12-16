@@ -3,15 +3,6 @@ module
 public import C100a.SwarProbeSound
 import Mathlib.Tactic
 
-/-!
-# End-to-End Shard Soundness Bridge for `C_100a v2.1`
-
-Proves:
-- `checkWMSum_sound`
-- `sideToWM_sound` & `checkAggShard_sound`
-- `checkSwarShard12_sound`
-- `checkBridgeShard_sound`
--/
 
 @[expose] public section
 
@@ -31,7 +22,6 @@ theorem lt_two_pow_of_testBit : ∀ {x n : Nat}, (∀ k ≥ n, Nat.testBit x k =
 theorem list_getD_eq_getElem {α : Type*} (xs : List α) (d : α) {i : Nat} (hi : i < xs.length) :
     xs.getD i d = xs[i] := by simp [List.getD_eq_getElem?_getD, hi]
 
-/-! ## 1. Mixed-Bound `wmSumLt` & `checkWMSum_sound` -/
 
 theorem wmSumLt_add_of {B1 B2 : Nat} {xs ys : List (Nat × Nat × Nat)}
     (h1 : wmSumLt B1 xs) (h2 : wmSumLt B2 ys) (hB : B1 + B2 ≤ 2 ^ 64) :
@@ -114,7 +104,6 @@ theorem checkWMSum_sound (srcs : List (List (Nat × List (Nat × Nat)))) (tgt : 
   have : (fun s => wmCoeff s k) ∘ unpackWMSparse = fun s => wmCoeff (unpackWMSparse s) k := rfl
   rw [this] at hz; omega
 
-/-! ## 2. Delta-Swap & `sideToWM_sound` -/
 
 def applySwapsList (sw : List (Nat × Nat)) (xs : List Nat) : List Nat :=
   sw.foldl (fun acc p => listSwap acc p.1 p.2) xs
@@ -398,7 +387,7 @@ theorem selSortSwaps_spec (xs : List Nat) (hnd : xs.Nodup) :
             · rw [hpre a hai]
               by_cases hbi : b < i
               · rw [hpre b hbi]; exact hord a b (by omega) hab (by omega)
-              · -- cur'[b] is among cur[i..]
+              ·
                 have hmem : cur'.getD b 0 ∈ cur := hperm'.subset (by rw [list_getD_eq_getElem _ _ hb]; exact List.getElem_mem hb)
                 obtain ⟨c, hc, hce⟩ := List.getElem_of_mem hmem
                 have hcb : cur'.getD b 0 = cur.getD c 0 := by rw [list_getD_eq_getElem _ _ hc, hce]

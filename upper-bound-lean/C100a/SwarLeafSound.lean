@@ -3,15 +3,11 @@ module
 public import C100a.SwarShardSound
 import Mathlib.Tactic
 
-/-!
-# Soundness of `checkSwarShard12` and `checkAggShard` (`C_100a v2.1`)
--/
 
 @[expose] public section
 
 namespace C100a
 
-/-! ## 1. `mergeWMAux` / `mergeAllWM` Raw-Sum & Sortedness -/
 
 theorem wmRawP_append (xs ys : List (Nat × Nat × Nat)) (k : Nat) :
     wmRawP (xs ++ ys) k = wmRawP xs k + wmRawP ys k := by simp [wmRawP]
@@ -171,7 +167,6 @@ theorem mergeAllWM_props (ls : List (List (Nat × Nat × Nat))) :
                   fun hlen hp => ip (le_trans pl hlen) (pp hlen hp)⟩
   exact haux 10 ls
 
-/-! ## 2. `groupByPfxAux` & `filterMergePfx` -/
 
 private theorem wmRawP_reverse (xs : List (Nat × Nat × Nat)) (k : Nat) : wmRawP xs.reverse k = wmRawP xs k := by
   simp [wmRawP, List.map_reverse, List.sum_reverse]
@@ -294,7 +289,6 @@ theorem filterMergePfx_props (dSub pfx : Nat) (wm : List (Nat × Nat × Nat))
     simp only [List.flatten_nil, wmRawP, wmRawN, List.map_nil, List.sum_nil, zero_add] at h1 h2 ⊢
     exact ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
 
-/-! ## 3. `HTree`, `buildHTree`, `buildHTree2`, `htSosMSB`, `checkCSos2` -/
 
 def htGet {α : Type} : (d : Nat) → HTree d α → Nat → α
   | 0, a, _ => a
@@ -602,7 +596,6 @@ theorem checkCSos2_spec (dL : Nat) (cTris : List Nat) (chkLeaf : Nat → HTree d
             · rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun v _ => by split_ifs <;> rfl
             · simp
 
-/-! ## 4. `checkLeafTree_spec` & `checkSwarShard12_sound` -/
 
 private theorem forbWordFromPre_false (pre : List (Nat × Nat)) (mlHi mlLo : Nat)
     (hmlLo : mlLo < 2 ^ 12) (hfree : ∀ p ∈ pre, (p.1 &&& mlHi) == p.1 → Nat.testBit p.2 (64 * mlLo + 63) = false) :
@@ -796,7 +789,6 @@ theorem checkSwarShard12_sound (dC dL pfx kB : Nat) (hkB : kB ≤ 12)
     set targetHi := (mc <<< dL) ||| mlHi
     have hpos_eq : pos = (unp.map fun e => if (e.1 &&& targetHi) == e.1 then e.2.1 else 0).sum ∧
                    neg = (unp.map fun e => if (e.1 &&& targetHi) == e.1 then e.2.2 else 0).sum := by
-      -- Combine `hsub_hi`, `hht`, `hfp_raw`
       have h1 := hsub_hi.1; have h2 := hsub_hi.2
       have hterm : ∀ (f : (Nat × Nat × Nat) → Nat) (g : Nat × Nat → Nat),
           (∀ uC < 2 ^ dC, ∀ uL < 2 ^ dL, g (htGet dL (htGet dC (buildHTree2 dC dL 0 filt) uC) uL) =
@@ -969,7 +961,6 @@ theorem checkSwarShard12_sound (dC dL pfx kB : Nat) (hkB : kB ≤ 12)
       Bool.eq_false_iff.mpr fun hc => hcp (by simpa [Bool.and_eq_true, decide_eq_true_eq] using hc)
     simp only [hcpf, Bool.not_false, ↓reduceIte] at hchk; exact absurd hchk Bool.false_ne_true
 
-/-! ## 5. `checkAggShard_sound` -/
 
 def trSideEval (tp sideP : Nat) (u0 : List Nat) (posSgn : Bool) (tPos tNeg : Nat) (mC mCL : Nat) : Int :=
   if sideP != tp then 0

@@ -2,9 +2,6 @@ module
 
 public import C100a.ProbeCoords
 
-/-!
-# Shared Pure-`Init` Shard Checkers for `C_100a v2.1`
--/
 
 @[expose] public section
 
@@ -35,8 +32,6 @@ def bitsOfMask : Nat → Nat → Nat → List Nat → List Nat
   | 0, _, _, acc => acc.reverse
   | k + 1, m, b, acc => bitsOfMask k (m >>> 1) (b + 1) (if (m &&& 1) == 1 then b :: acc else acc)
 
-/-- Check one transfer's congruence (`u0 ≅ v0`), nodup, bounds, `k ≤ 12`, non-`LR`-mixing,
-and that every lane of `tPos, tNeg` is `< 2^32` and within `2^k` lanes. -/
 def checkOneTrW (tr : Nat × Nat × List Nat × List Nat × Nat × Nat) : Bool :=
   let pa := tr.1; let pb := tr.2.1
   let u0 := tr.2.2.1; let v0 := tr.2.2.2.1
@@ -73,7 +68,6 @@ def trSideWM (tp sideP : Nat) (u0 : List Nat) (posSgn : Bool) (tPos tNeg : Nat) 
       let tgt := tup.map (fun v => if v < nC then v + nL else findIdx lOrd (v - nC))
       ([], [sideToWM tgt pW nW])
 
-/-- Verify a batch of transfers aggregates exactly to `(expC, expCL)` for target probe `tp`. -/
 def checkAggShard (tp : Nat) (trs : List (Nat × Nat × List Nat × List Nat × Nat × Nat))
     (expC expCL : List (Nat × List (Nat × Nat))) : Bool :=
   let res := trs.foldl (fun (st : List (List (Nat × Nat × Nat)) × List (List (Nat × Nat × Nat))) tr =>
@@ -91,7 +85,6 @@ def checkAggShard (tp : Nat) (trs : List (Nat × Nat × List Nat × List Nat × 
              ecl.all (fun e => allLanesLtMask12 top16Mask12 e.2.1 && allLanesLtMask12 top16Mask12 e.2.2)
   okE && checkWMZero (mergeAllWM (ec :: res.1)) && checkWMZero (mergeAllWM (ecl :: res.2))
 
-/-! ## 4096-Lane SWAR Leaf Checker (`checkSwarShard12`) -/
 
 def forbWordFromPre (pre : List (Nat × Nat)) (mlHi : Nat) : Nat :=
   pre.foldl (fun acc p =>
@@ -113,7 +106,6 @@ def checkLeafTree (pre : List (Nat × Nat)) (cap12 : Nat) :
       checkLeafTree pre cap12 dL (curHi * 2) t0 &&
       checkLeafTree pre cap12 dL (curHi * 2 + 1) t1
 
-/-- Nested `HTree dC (HTree dL (Nat × Nat))` (outer `dC` = `tcLo`, inner `dL` = `tlHi`, `dC + dL ≤ 9`). -/
 def sliceAddL (dL : Nat) (a b : HTree dL (Nat × Nat)) : HTree dL (Nat × Nat) := htAdd dL a b
 
 def buildHTree2 (dC dL : Nat) (lo : Nat) (xs : List (Nat × Nat × Nat)) :
@@ -144,7 +136,6 @@ def checkCSos2 (dL : Nat) (cTris : List Nat) (chkLeaf : Nat → HTree dL (Nat ×
           checkCSos2 dL cTris chkLeaf dC mc1 (ht2Add dL dC t0 t1)
         else true
 
-/-- Precompute `(hiMask, patHigh12)` pairs for active `c2l1`, `c1l2`, `l3` triangles at `mc`. -/
 def preForbPats12 (c2l1 c1l2 : List (Nat × Nat)) (l3Pre : List (Nat × Nat)) (mc : Nat) : List (Nat × Nat) :=
   let a := c2l1.foldl (fun acc p =>
     if (p.1 &&& mc) == p.1 then (p.2 >>> 12, patHighW bh12List hMask12 (p.2 &&& 4095)) :: acc else acc) l3Pre
@@ -169,7 +160,6 @@ def checkSwarShard12 (dC dL pfx kB : Nat) (cTris : List Nat)
       checkLeafTree pre cap12 dL 0 sub
   okIn && checkCSos2 dL cTris chkLeaf dC pfx tree
 
-/-! ## Multi-Lane SWAR Active Bridge Checker (`checkBridgeShard`) -/
 
 def evalMCFromSos (scList : List (Nat × Nat × Nat)) (mc : Nat) : Int :=
   let hi := mc >>> 12; let lo := mc &&& 4095

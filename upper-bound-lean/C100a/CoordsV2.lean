@@ -5,16 +5,6 @@ public import C100a.Hypermetric
 public import Mathlib.Tactic
 import C100a.TransTrig
 
-/-!
-# Auxiliary Hypermetric Configurations & Rational Distance Identities (`C100a.CoordsV2`)
-
-Provides exact `ℝ × ℝ` realizations and pairwise `sqDist2` identities for:
-1. `grid2dPt den (x, y) = (x / den, y / den)`
-2. `tri7Pt r1 r2 den`: center `(0, 0)`, inner equilateral triangle of radius `r1 / den`
-   at angles `0, 2π/3, 4π/3`, outer equilateral triangle of radius `r2 / den` at the same angles.
-3. `dist2V2_eq_radPQD`: verifies `(A + B√33) / 1296 = (P + Q√33) / radDen` by integer equality
-   `A * radDen = 1296 * P ∧ B * radDen = 1296 * Q`.
--/
 
 @[expose] public section
 
@@ -57,8 +47,6 @@ theorem tri7Pt_sqDist {r1 r2 den : Nat} (hden : 0 < den) (i j : Fin 7) (hij : i 
     | exact absurd hij (by decide)
     | (dsimp only [tri7Pt, tri7SqNum, sqDist2]; simp only [ge_iff_le, Nat.reduceLeDiff, Nat.reduceEqDiff, ↓reduceIte, le_refl]; push_cast; field_simp [hdR]; nlinarith [hs3])
 
-/-- Half-scaled hypermetric inequality for `b : Fin m → ℤ` with `∀ i, b i = -1 ∨ b i = 1`:
-`∑_{b i = -1} ind i + ∑_{i < j} (b i * b j) * (ind i * ind j) ≥ 0`. -/
 theorem hypermetric_pm1_nonneg {m : ℕ} (b : Fin m → ℤ) (hb : ∀ i, b i = -1 ∨ b i = 1)
     (ind : Fin m → ℝ) (hind : ∀ i, ind i = 0 ∨ ind i = 1) :
     (0 : ℝ) ≤ ∑ i : Fin m, (if b i = -1 then (1 : ℝ) else 0) * ind i +

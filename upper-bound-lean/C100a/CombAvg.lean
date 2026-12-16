@@ -3,9 +3,6 @@ module
 public import C100a.CombVerifyWrap
 import Mathlib.Tactic
 
-/-!
-# Final Combinatorial Averaging Theorem (`e2Avg_comb_bound`) for `C_100a v2.1`
--/
 
 @[expose] public section
 

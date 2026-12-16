@@ -6,22 +6,11 @@ public import C100a.PlaneGeom
 import Mathlib.Tactic
 import C100a.BesselODE
 
-/-!
-# Soundness Proofs for `C_100a v2.1` (`SwarProbe` & `ProbeHelpers`)
-
-Proves:
-1. Carry-free Word-Map (`WM`) merging, `checkWMZero`, `checkWMSum`, `evalWM`, `evalMCFromSos`.
-2. Pairwise congruence (`checkPairListCong_sound`, `exists_rigid2_of_checkPairListCong`).
-3. Knuth delta-swap permutation (`applyResolvedSwaps`, `selSortSwaps`, `scatterSwaps`, `sliceHiRec`, `sideToWM`).
-4. 4096-lane SWAR leaf checker (`checkSwarShard12_sound`).
-5. Multi-lane SWAR active bridge checker (`checkBridgeShard_sound`).
--/
 
 @[expose] public section
 
 namespace C100a
 
-/-! ## 1. Pairwise Congruence -/
 
 theorem dist2V2Pure_eq (a b : Int × Int × Int × Int) : dist2V2Pure a b = dist2V2 a b := rfl
 
@@ -104,7 +93,6 @@ theorem isStrictlyAsc_sound : ∀ (xs : List Nat), isStrictlyAsc xs = true → x
       · exact h.1
       · exact lt_trans h.1 (hr.1 x hx')
 
-/-! ## 2. Word-Map (`WM`) Semantics & Carry-Free Merging -/
 
 def wmCoeffP (wm : List (Nat × Nat × Nat)) (k : Nat) : Nat :=
   (wm.map fun e => if e.1 == k >>> 12 then laneGet e.2.1 (k &&& 4095) else 0).sum
@@ -363,7 +351,6 @@ theorem wmCoeff_flatten : ∀ (ls : List (List (Nat × Nat × Nat))) (k : Nat),
   | [], _ => by simp [wmCoeff, wmCoeffP, wmCoeffN]
   | a :: r, k => by simp only [List.flatten_cons, wmCoeff_append, List.map_cons, List.sum_cons, wmCoeff_flatten r k]
 
-/-! ## 3. Check `evalMCFromSos` & `checkBridgeShard` & `checkSwarShard12` -/
 
 theorem evalMonoW_eq_sos12 {p n m : Nat} (hm : m < 2 ^ 12)
     (hp : p < 2 ^ (64 * 2 ^ 12) ∧ ∀ i < 2 ^ 12, laneGet p i < 2 ^ 48)
@@ -450,7 +437,6 @@ theorem checkInvarBits_sound {kB aL capW : Nat} (hcap : capW < 2 ^ (64 * 2 ^ kB)
     rw [← heq, hlo_lane i hi, hhi_lane i hi] at hi_eq
     simp only [hib, ↓reduceIte, Nat.zero_add] at hi_eq
     exact hi_eq
-  -- Clear inactive bits one by one via induction on `k ≤ kB`
   have hgen : ∀ k ≤ kB, ∀ bl < 2 ^ kB, laneGet capW bl = laneGet capW (bl &&& (aL ||| (((1 <<< kB) - 1) <<< k))) := by
     intro k; induction k with
     | zero =>
@@ -490,7 +476,6 @@ theorem checkInvarBits_sound {kB aL capW : Nat} (hcap : capW < 2 ^ (64 * 2 ^ kB)
               · simp only [hjk, ↓reduceIte]
                 have := congrArg (fun z => Nat.testBit z j) (Nat.sub_add_cancel hxk_le)
                 rw [Nat.add_comm] at this
-                -- use bit parity via testBit_or
                 have hor : (x - 2 ^ k) + 2 ^ k = (x - 2 ^ k) ||| (1 <<< k) := by
                   apply Nat.eq_of_testBit_eq; intro c
                   rw [Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow, Nat.testBit_eq_decide_div_mod_eq]

@@ -6,11 +6,6 @@ public import C100a.BochnerData
 public import C100a.CoordsV2
 import Mathlib.Tactic
 
-/-!
-# Combinatorial, Geometric & Hypermetric Checks for `C_100a v2.1`
-
-Uses `4096`-lane `Nat` accumulators (`pos, neg`) for zero-recursion `decide +kernel` checks.
--/
 
 @[expose] public section
 
@@ -56,7 +51,6 @@ def pqIdxAux : List (Int × Int) → Nat → Int → Int → Int
 
 def pqIdx (p q : Int) : Int := pqIdxAux pairClassesPQ 0 p q
 
-/-- Accumulate signed weight `dv` into lane `idx` (`idx < 4096`) of `(pos, neg)` `Nat`s. -/
 def addLanePN (pn : Nat × Nat) (idx : Nat) (dv : Int) : Nat × Nat :=
   let sh := 64 * idx
   if 0 ≤ dv then (pn.1 + (dv.toNat <<< sh), pn.2)
@@ -154,7 +148,6 @@ def isUnitTriVerts (cs : List (Int × Int × Int × Int)) (vs : List Nat) : Bool
 def lMaskToVerts (off nL : Nat) (lOrd : List Nat) (lm : Nat) : List Nat :=
   (bitsOfMask nL lm 0 []).map fun p => off + lOrd.getD p 0
 
-/-- Full structural, geometric, symmetry, and triangle-mask checks on a single probe (`n ≤ 44`, `n*n < 4096`). -/
 def checkProbeGeomOk (cs : List (Int × Int × Int × Int)) (nC nL kB : Nat)
     (symC lOrd : List Nat) (trisC : List Nat)
     (c2l1 c1l2 : List (Nat × Nat)) (l3 : List Nat) (lrTris : List (Nat × Nat × Nat))

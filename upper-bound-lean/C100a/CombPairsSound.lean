@@ -3,9 +3,6 @@ module
 public import C100a.CombGeomSound
 import Mathlib.Tactic
 
-/-!
-# Soundness of `pairsAndHmOk`, Hypermetric Inequalities, & Transfer Cancellation (`C_100a v2.1`)
--/
 
 @[expose] public section
 
@@ -14,7 +11,6 @@ namespace C100a
 open MeasureTheory Real Set Finset
 open scoped Classical
 
-/-! ## 1. `pairsAndHmOk` & Hypermetric Averages -/
 
 private lemma pqRadius_sq {pq : Int × Int} (hpq : pq ∈ pairClassesPQ) :
     0 < pqRadius pq ∧ (pqRadius pq) ^ 2 = ((pq.1 : ℝ) + (pq.2 : ℝ) * Real.sqrt 33) / (radDen : ℝ) := by
@@ -834,7 +830,6 @@ theorem pairsAndHm_sound {S' : Set (ℝ × ℝ)} {x₀ : ℝ × ℝ} {R : ℝ} (
     _ _ _ _ _ _ _ _ _ _ _
     hp0L hp1L hp2L hgL htL hb0 hd0 hb1 hd1 hb2 hd2 hbg hdg' hbt hdt' hbc hdc hpn_eq hsTotR
 
-/-! ## 2. `spItemsOf_ok` & Transfer Pointwise Expansion / `e2Avg` Cancellation -/
 
 theorem spItemsOf_ok (p : Nat) (hp : p < 3) (sing : List Int) (pairs : List (Nat × Nat × Int)) :
     PatItemsOk (spItemsOf p sing pairs) := by
@@ -1036,4 +1031,3 @@ theorem trItems_ok_and_zero (S' : Set (ℝ × ℝ)) (tr : Nat × Nat × List Nat
   linarith
 
 end C100a
-
