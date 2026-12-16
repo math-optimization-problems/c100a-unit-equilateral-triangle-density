@@ -4,6 +4,7 @@ public import C100a.MonoDataP0
 public import C100a.CapDataP0
 public import C100a.ProbeHelpers
 import C100a.BridgeShardP0_23
+import C100a.BridgeShardP0_25
 
 @[expose] public section
 

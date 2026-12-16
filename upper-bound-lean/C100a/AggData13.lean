@@ -1,6 +1,7 @@
 module
 
 import C100a.AggData1
+import C100a.CapDataP2
 
 @[expose] public section
 

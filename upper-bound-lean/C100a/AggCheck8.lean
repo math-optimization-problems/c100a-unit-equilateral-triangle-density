@@ -4,6 +4,7 @@ public import C100a.CongData8
 public import C100a.AggData8
 public import C100a.ProbeHelpers
 import C100a.AggCheck5
+import C100a.AggCheck6
 
 @[expose] public section
 

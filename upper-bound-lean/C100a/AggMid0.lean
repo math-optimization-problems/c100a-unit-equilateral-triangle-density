@@ -6,6 +6,7 @@ public import C100a.AggData2
 public import C100a.AggData3
 public import C100a.SwarProbe
 import C100a.AggMid3
+import C100a.AggMid5
 
 @[expose] public section
 

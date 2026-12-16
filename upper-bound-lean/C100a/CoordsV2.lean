@@ -4,6 +4,7 @@ public import C100a.PlaneGeom
 public import C100a.Hypermetric
 public import Mathlib.Tactic
 import C100a.TransTrig
+import C100a.BesselCore
 
 
 @[expose] public section

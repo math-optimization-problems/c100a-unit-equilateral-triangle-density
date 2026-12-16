@@ -1,6 +1,7 @@
 module
 
 import C100a.MonoDataP2
+import C100a.CapDataP0_0
 
 @[expose] public section
 

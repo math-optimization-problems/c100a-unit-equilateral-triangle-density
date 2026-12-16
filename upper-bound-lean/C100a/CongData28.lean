@@ -2,6 +2,7 @@ module
 
 public import C100a.ProbeCoords
 import C100a.AggMid0
+import C100a.AggMid1
 
 @[expose] public section
 

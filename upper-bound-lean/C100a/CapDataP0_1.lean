@@ -1,6 +1,7 @@
 module
 
 import C100a.AggData6
+import C100a.AggData16
 
 @[expose] public section
 

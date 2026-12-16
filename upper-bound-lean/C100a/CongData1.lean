@@ -2,6 +2,7 @@ module
 
 public import C100a.ProbeCoords
 import C100a.CongData25
+import C100a.CongData3
 
 @[expose] public section
 

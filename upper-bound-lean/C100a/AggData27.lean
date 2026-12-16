@@ -1,5 +1,7 @@
 module
 
+import C100a.AggData26
+
 @[expose] public section
 
 namespace C100a
