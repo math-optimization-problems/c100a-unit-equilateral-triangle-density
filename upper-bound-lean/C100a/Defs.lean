@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Order.LiminfLimsup
+import C100a.FixedIv
 
 
 @[expose] public section
@@ -45,14 +46,14 @@ noncomputable def C_100a : ℝ :=
 abbrev TargetStatement : Prop :=
   (∀ A : Set (EuclideanSpace ℝ (Fin 2)),
     MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-      squareUpperBanachDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ)) ∧
-  C_100a_square ≤ (5494172 : ℝ) / (10000000 : ℝ) ∧
+      squareUpperBanachDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ)) ∧
+  C_100a_square ≤ (546519445 : ℝ) / (1000000000 : ℝ) ∧
   (∀ A : Set (EuclideanSpace ℝ (Fin 2)),
     MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-      upperBanachDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ)) ∧
+      upperBanachDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ)) ∧
   (∀ A : Set (EuclideanSpace ℝ (Fin 2)),
     MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-      upperDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ)) ∧
-  C_100a ≤ (5494172 : ℝ) / (10000000 : ℝ)
+      upperDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ)) ∧
+  C_100a ≤ (546519445 : ℝ) / (1000000000 : ℝ)
 
 end C100a

@@ -1,6 +1,5 @@
 module
 
-public import C100a.CombCore
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -8,53 +7,50 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import C100a.CombMetaCheck
 
 
 @[expose] public section
 
 namespace C100a
 
-noncomputable def moserPt (c : Int × Int × Int × Int) : ℝ × ℝ :=
-  let a : ℝ := c.1
-  let b : ℝ := c.2.1
-  let cc : ℝ := c.2.2.1
-  let d : ℝ := c.2.2.2
-  ((12 * a + 6 * b + 10 * cc + 5 * d - d * Real.sqrt 33) / 12,
-   ((6 * b + 5 * d) * Real.sqrt 3 + (2 * cc + d) * Real.sqrt 11) / 12)
+def dist2V2 (c1 c2 : Int × Int × Int × Int) : Int × Int :=
+  let a := c1.1 - c2.1
+  let b := c1.2.1 - c2.2.1
+  let c := c1.2.2.1 - c2.2.2.1
+  let d := c1.2.2.2 - c2.2.2.2
+  (a * a + 33 * b * b + 3 * c * c + 99 * d * d, 2 * (a * b + 3 * c * d))
+
+noncomputable def ptV2 (c : Int × Int × Int × Int) : ℝ × ℝ :=
+  (((c.1 : ℝ) + (c.2.1 : ℝ) * Real.sqrt 33) / 36,
+   ((c.2.2.1 : ℝ) + (c.2.2.2 : ℝ) * Real.sqrt 33) * Real.sqrt 3 / 36)
 
 def sqDist2 (p q : ℝ × ℝ) : ℝ := (p.1 - q.1) ^ 2 + (p.2 - q.2) ^ 2
 
-theorem moserPt_sqDist (c1 c2 : Int × Int × Int × Int) :
-    12 * sqDist2 (moserPt c1) (moserPt c2) =
-      ((pqSqDist c1 c2).1 : ℝ) + ((pqSqDist c1 c2).2 : ℝ) * Real.sqrt 33 := by
-  unfold moserPt sqDist2 pqSqDist
+theorem ptV2_sqDist (c1 c2 : Int × Int × Int × Int) :
+    1296 * sqDist2 (ptV2 c1) (ptV2 c2) =
+      ((dist2V2 c1 c2).1 : ℝ) + ((dist2V2 c1 c2).2 : ℝ) * Real.sqrt 33 := by
+  unfold ptV2 sqDist2 dist2V2
   have hs3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hs11 : Real.sqrt 11 ^ 2 = 11 := Real.sq_sqrt (by norm_num)
   have hs33 : Real.sqrt 33 ^ 2 = 33 := Real.sq_sqrt (by norm_num)
-  have hmul : Real.sqrt 3 * Real.sqrt 11 = Real.sqrt 33 := by
-    rw [← Real.sqrt_mul (by norm_num)]; norm_num
   push_cast
-  have hdx : (12 * (c1.1 : ℝ) + 6 * c1.2.1 + 10 * c1.2.2.1 + 5 * c1.2.2.2 - c1.2.2.2 * Real.sqrt 33) / 12 -
-      (12 * (c2.1 : ℝ) + 6 * c2.2.1 + 10 * c2.2.2.1 + 5 * c2.2.2.2 - c2.2.2.2 * Real.sqrt 33) / 12 =
-      (12 * ((c1.1 : ℝ) - c2.1) + 6 * ((c1.2.1 : ℝ) - c2.2.1) + 10 * ((c1.2.2.1 : ℝ) - c2.2.2.1) +
-        5 * ((c1.2.2.2 : ℝ) - c2.2.2.2) - ((c1.2.2.2 : ℝ) - c2.2.2.2) * Real.sqrt 33) / 12 := by ring
-  have hdy : ((6 * (c1.2.1 : ℝ) + 5 * c1.2.2.2) * Real.sqrt 3 + (2 * c1.2.2.1 + c1.2.2.2) * Real.sqrt 11) / 12 -
-      ((6 * (c2.2.1 : ℝ) + 5 * c2.2.2.2) * Real.sqrt 3 + (2 * c2.2.2.1 + c2.2.2.2) * Real.sqrt 11) / 12 =
-      ((6 * ((c1.2.1 : ℝ) - c2.2.1) + 5 * ((c1.2.2.2 : ℝ) - c2.2.2.2)) * Real.sqrt 3 +
-        (2 * ((c1.2.2.1 : ℝ) - c2.2.2.1) + ((c1.2.2.2 : ℝ) - c2.2.2.2)) * Real.sqrt 11) / 12 := by ring
-  rw [hdx, hdy]
   set a : ℝ := (c1.1 : ℝ) - c2.1
   set b : ℝ := (c1.2.1 : ℝ) - c2.2.1
   set c : ℝ := (c1.2.2.1 : ℝ) - c2.2.2.1
   set d : ℝ := (c1.2.2.2 : ℝ) - c2.2.2.2
-  have hexp : 12 * (((12 * a + 6 * b + 10 * c + 5 * d - d * Real.sqrt 33) / 12) ^ 2 +
-      (((6 * b + 5 * d) * Real.sqrt 3 + (2 * c + d) * Real.sqrt 11) / 12) ^ 2) =
-      ((12 * a + 6 * b + 10 * c + 5 * d) ^ 2 + d ^ 2 * Real.sqrt 33 ^ 2 -
-        2 * (12 * a + 6 * b + 10 * c + 5 * d) * d * Real.sqrt 33 +
-        (6 * b + 5 * d) ^ 2 * Real.sqrt 3 ^ 2 + (2 * c + d) ^ 2 * Real.sqrt 11 ^ 2 +
-        2 * (6 * b + 5 * d) * (2 * c + d) * (Real.sqrt 3 * Real.sqrt 11)) / 12 := by ring
-  rw [hexp, hs3, hs11, hs33, hmul]
-  ring
+  have hdx : ((c1.1 : ℝ) + c1.2.1 * Real.sqrt 33) / 36 -
+      ((c2.1 : ℝ) + c2.2.1 * Real.sqrt 33) / 36 = (a + b * Real.sqrt 33) / 36 := by
+    dsimp [a, b]; ring
+  have hdy : ((c1.2.2.1 : ℝ) + c1.2.2.2 * Real.sqrt 33) * Real.sqrt 3 / 36 -
+      ((c2.2.2.1 : ℝ) + c2.2.2.2 * Real.sqrt 33) * Real.sqrt 3 / 36 =
+      (c + d * Real.sqrt 33) * Real.sqrt 3 / 36 := by
+    dsimp [c, d]; ring
+  rw [hdx, hdy]
+  calc 1296 * (((a + b * Real.sqrt 33) / 36) ^ 2 + ((c + d * Real.sqrt 33) * Real.sqrt 3 / 36) ^ 2)
+      = a ^ 2 + b ^ 2 * Real.sqrt 33 ^ 2 + 2 * a * b * Real.sqrt 33 +
+        (c ^ 2 + d ^ 2 * Real.sqrt 33 ^ 2 + 2 * c * d * Real.sqrt 33) * Real.sqrt 3 ^ 2 := by ring
+    _ = a * a + 33 * b * b + 3 * c * c + 99 * d * d + 2 * (a * b + 3 * c * d) * Real.sqrt 33 := by
+        rw [hs3, hs33]; ring
 
 noncomputable def ortho2 (θ : ℝ) (refl : Bool) (p : ℝ × ℝ) : ℝ × ℝ :=
   let y := if refl then -p.2 else p.2

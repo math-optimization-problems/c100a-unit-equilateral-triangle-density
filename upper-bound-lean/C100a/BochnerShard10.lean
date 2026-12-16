@@ -1,18 +1,26 @@
 module
 
-public import C100a.BesselSegCheck
+public import C100a.BochnerSound
+import C100a.BochnerShard51
 
 @[expose] public section
 
 namespace C100a
 
-def bochSegs_10 : List (Int × Int) := [
-  (5242880, 5373952), (5373952, 5505024), (5505024, 5636096), (5636096, 5767168),
-  (5767168, 5832704), (5832704, 5898240), (5898240, 5931008), (5931008, 5963776),
-  (5963776, 5980160), (5980160, 5996544), (5996544, 6004736), (6004736, 6012928),
-  (6012928, 6017024)
-]
-
-theorem bochShardOk_10 : checkBochnerSegs 5242880 6017024 bochSegs_10 = true := by decide +kernel
+private theorem chOk_10_0 : checkBochnerSegs 4623872 4638912 [(4623872, 4628800), (4628800, 4632832), (4632832, 4636160), (4636160, 4638912)] = true := by decide +kernel
+private theorem chOk_10_1 : checkBochnerSegs 4638912 4646912 [(4638912, 4641280), (4641280, 4643328), (4643328, 4645184), (4645184, 4646912)] = true := by decide +kernel
+private theorem chOk_10_2 : checkBochnerSegs 4646912 4654144 [(4646912, 4648640), (4648640, 4650368), (4650368, 4652160), (4652160, 4654144)] = true := by decide +kernel
+private theorem chOk_10_3 : checkBochnerSegs 4654144 4666432 [(4654144, 4656448), (4656448, 4659136), (4659136, 4662400), (4662400, 4666432)] = true := by decide +kernel
+theorem bochShardOk_10 (ξ : ℝ) (hlo : fixedVal bochBase ((4623872 : Int) * gridStep) ≤ ξ) (hhi : ξ ≤ fixedVal bochBase ((4666432 : Int) * gridStep)) : 0 ≤ bochnerG ξ := by
+  by_cases hc0 : ξ ≤ fixedVal bochBase ((4638912 : Int) * gridStep)
+  · exact checkBochnerSegs_sound 4623872 4638912 _ chOk_10_0 ξ hlo hc0
+  · have hlo := le_of_not_ge hc0
+    by_cases hc1 : ξ ≤ fixedVal bochBase ((4646912 : Int) * gridStep)
+    · exact checkBochnerSegs_sound 4638912 4646912 _ chOk_10_1 ξ hlo hc1
+    · have hlo := le_of_not_ge hc1
+      by_cases hc2 : ξ ≤ fixedVal bochBase ((4654144 : Int) * gridStep)
+      · exact checkBochnerSegs_sound 4646912 4654144 _ chOk_10_2 ξ hlo hc2
+      · have hlo := le_of_not_ge hc2
+        exact checkBochnerSegs_sound 4654144 4666432 _ chOk_10_3 ξ hlo hhi
 
 end C100a

@@ -1,7 +1,7 @@
 module
 
 public import C100a.BochnerL2
-public import C100a.CombCheck
+public import C100a.PlaneGeom
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -14,9 +14,6 @@ namespace C100a
 
 open MeasureTheory Real Set Finset
 open scoped Classical
-
-noncomputable def moserVert (i : Nat) : ℝ × ℝ :=
-  moserPt (coordsMoser.getD i (0, 0, 0, 0))
 
 def disk2 (x₀ : ℝ × ℝ) (R : ℝ) : Set (ℝ × ℝ) :=
   {y : ℝ × ℝ | sqDist2 y x₀ < R ^ 2}
@@ -31,31 +28,6 @@ noncomputable def e2Avg (F : (ℝ × ℝ) → ℝ → Bool → ℝ) : ℝ :=
   (1 / (4 * Real.pi)) * (
     (∫ θ in (0 : ℝ)..(2 * Real.pi), ∫ t : ℝ × ℝ, F t θ false) +
     (∫ θ in (0 : ℝ)..(2 * Real.pi), ∫ t : ℝ × ℝ, F t θ true))
-
-lemma moserVert_sqDist_le_25 (i : Nat) (hi : i < 19) :
-    sqDist2 (moserVert i) (0, 0) ≤ 25 := by
-  have h12 : 12 * sqDist2 (moserVert i) (0, 0) =
-      ((pqSqDist (coordsMoser.getD i (0, 0, 0, 0)) (0, 0, 0, 0)).1 : ℝ) +
-      ((pqSqDist (coordsMoser.getD i (0, 0, 0, 0)) (0, 0, 0, 0)).2 : ℝ) * Real.sqrt 33 := by
-    have h0 : moserPt (0, 0, 0, 0) = (0, 0) := by unfold moserPt; simp
-    rw [← h0]; exact moserPt_sqDist _ _
-  have hchk : (List.range 19).all (fun j =>
-      let pq := pqSqDist (coordsMoser.getD j (0, 0, 0, 0)) (0, 0, 0, 0)
-      decide (pq.1 + 6 * |pq.2| ≤ 300)) = true := by rfl
-  have hj := of_decide_eq_true ((List.all_eq_true.mp hchk) i (List.mem_range.mpr hi))
-  have hs33 : Real.sqrt 33 ≤ 6 := by
-    rw [Real.sqrt_le_left (by norm_num)]; norm_num
-  have hs33_nn : 0 ≤ Real.sqrt 33 := Real.sqrt_nonneg _
-  set pq := pqSqDist (coordsMoser.getD i (0, 0, 0, 0)) (0, 0, 0, 0)
-  have hq : (pq.2 : ℝ) * Real.sqrt 33 ≤ 6 * |(pq.2 : ℝ)| := by
-    calc (pq.2 : ℝ) * Real.sqrt 33 ≤ |(pq.2 : ℝ)| * Real.sqrt 33 :=
-          mul_le_mul_of_nonneg_right (le_abs_self _) hs33_nn
-      _ ≤ |(pq.2 : ℝ)| * 6 := mul_le_mul_of_nonneg_left hs33 (abs_nonneg _)
-      _ = 6 * |(pq.2 : ℝ)| := by ring
-  have hcast : (pq.1 : ℝ) + 6 * |(pq.2 : ℝ)| ≤ 300 := by
-    have : ((pq.1 + 6 * |pq.2| : Int) : ℝ) ≤ 300 := by exact_mod_cast hj
-    simpa [Int.cast_abs] using this
-  linarith
 
 lemma sqDist2_of_add_lt {t q x₀ : ℝ × ℝ} {R : ℝ} (hR : 0 < R)
     (htq : sqDist2 (t.1 + q.1, t.2 + q.2) x₀ < R ^ 2) (hq : sqDist2 q (0, 0) ≤ 25) :
@@ -287,19 +259,8 @@ lemma e2Avg_patInd_pair {S' : Set (ℝ × ℝ)} {p q : ℝ × ℝ} {r : ℝ}
   have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
   field_simp [hpi]; ring
 
-noncomputable def maskOf (S' : Set (ℝ × ℝ)) (t : ℝ × ℝ) (θ : ℝ) (refl : Bool) : Nat :=
-  ∑ i ∈ Finset.range 19, if rigid2 t θ refl (moserVert i) ∈ S' then 2 ^ i else 0
-
-lemma maskOf_lt (S' : Set (ℝ × ℝ)) (t : ℝ × ℝ) (θ : ℝ) (refl : Bool) :
-    maskOf S' t θ refl < 524288 := by
-  have hle : maskOf S' t θ refl ≤ ∑ i ∈ Finset.range 19, 2 ^ i := by
-    unfold maskOf
-    refine Finset.sum_le_sum fun i _ => ?_
-    split_ifs
-    · exact le_refl _
-    · exact Nat.zero_le _
-  have hsum : ∑ i ∈ Finset.range 19, 2 ^ i = 524287 := by decide
-  omega
+noncomputable def maskOfPts (S' : Set (ℝ × ℝ)) (pts : List (ℝ × ℝ)) (t : ℝ × ℝ) (θ : ℝ) (refl : Bool) : Nat :=
+  ∑ i ∈ Finset.range pts.length, if rigid2 t θ refl (pts.getD i (0, 0)) ∈ S' then 2 ^ i else 0
 
 lemma testBit_sum_pow2 (P : Nat → Prop) [DecidablePred P] :
     ∀ (n i : Nat), i < n →
@@ -338,91 +299,5 @@ lemma testBit_sum_pow2 (P : Nat → Prop) [DecidablePred P] :
             (∑ j ∈ Finset.range n, if P j then 2 ^ j else 0) + 2 ^ n * 1 by omega,
             Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hsmall]
         · simp only [hp, ↓reduceIte, Nat.add_zero, Nat.div_eq_of_lt hsmall]
-
-lemma isSubmask_iff_bits : ∀ (k m t : Nat), m < 2 ^ k → t < 2 ^ k →
-    (isSubmask k m t = true ↔ ∀ i < k, (t / 2 ^ i) % 2 = 1 → (m / 2 ^ i) % 2 = 1)
-  | 0, _, _, _, _ => by simp [isSubmask]
-  | k + 1, m, t, hm, ht => by
-      have hkpos : 0 < 2 ^ k := Nat.pow_pos (by omega)
-      have hpow : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [Nat.pow_succ]; omega
-      unfold isSubmask; dsimp only []
-      by_cases hml : m < 2 ^ k
-      · simp only [hml, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq]
-        constructor
-        · rintro ⟨htl, hsub⟩ i hi hti
-          by_cases hik : i < k
-          · exact (isSubmask_iff_bits k m t hml htl).mp hsub i hik hti
-          · have heq : i = k := by omega
-            subst i; rw [Nat.div_eq_of_lt htl] at hti; simp at hti
-        · intro hall
-          have htl : t < 2 ^ k := by
-            by_contra hge
-            have htk : (t / 2 ^ k) % 2 = 1 := by
-              have hq : t / 2 ^ k = 1 :=
-                Nat.le_antisymm (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hkpos).mpr (by omega)))
-                  ((Nat.le_div_iff_mul_le hkpos).mpr (by omega))
-              rw [hq]
-            have hmk := hall k (by omega) htk
-            rw [Nat.div_eq_of_lt hml] at hmk; simp at hmk
-          exact ⟨htl, (isSubmask_iff_bits k m t hml htl).mpr (fun i hik => hall i (by omega))⟩
-      · simp only [hml, ↓reduceIte]
-        have hm' : m - 2 ^ k < 2 ^ k := by omega
-        by_cases htl : t < 2 ^ k
-        · simp only [htl, ↓reduceIte]
-          rw [isSubmask_iff_bits k (m - 2 ^ k) t hm' htl]
-          constructor
-          · intro h i hi hti
-            by_cases hik : i < k
-            · have h2k : 2 ^ k = 2 ^ i * (2 * 2 ^ (k - i - 1)) := by
-                have h1 : k = i + 1 + (k - i - 1) := by omega
-                conv_lhs => rw [h1, Nat.pow_add, Nat.pow_add, Nat.pow_one]
-                exact Nat.mul_assoc _ _ _
-              have hsub_div : m = (m - 2 ^ k) + 2 ^ i * (2 * 2 ^ (k - i - 1)) := by omega
-              rw [hsub_div, Nat.add_mul_div_left _ _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_left]
-              exact h i hik hti
-            · have heq : i = k := by omega
-              subst i; rw [Nat.div_eq_of_lt htl] at hti; simp at hti
-          · intro hall i hik hti
-            have hmi := hall i (by omega) hti
-            have h2k : 2 ^ k = 2 ^ i * (2 * 2 ^ (k - i - 1)) := by
-              have h1 : k = i + 1 + (k - i - 1) := by omega
-              conv_lhs => rw [h1, Nat.pow_add, Nat.pow_add, Nat.pow_one]
-              exact Nat.mul_assoc _ _ _
-            have hsub_div : m = (m - 2 ^ k) + 2 ^ i * (2 * 2 ^ (k - i - 1)) := by omega
-            rw [hsub_div, Nat.add_mul_div_left _ _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_left] at hmi
-            exact hmi
-        · simp only [htl, ↓reduceIte]
-          have ht' : t - 2 ^ k < 2 ^ k := by omega
-          rw [isSubmask_iff_bits k (m - 2 ^ k) (t - 2 ^ k) hm' ht']
-          constructor
-          · intro h i hi hti
-            by_cases hik : i < k
-            · have h2k : 2 ^ k = 2 ^ i * (2 * 2 ^ (k - i - 1)) := by
-                have h1 : k = i + 1 + (k - i - 1) := by omega
-                conv_lhs => rw [h1, Nat.pow_add, Nat.pow_add, Nat.pow_one]
-                exact Nat.mul_assoc _ _ _
-              have hme : m = (m - 2 ^ k) + 2 ^ i * (2 * 2 ^ (k - i - 1)) := by omega
-              have hte : t = (t - 2 ^ k) + 2 ^ i * (2 * 2 ^ (k - i - 1)) := by omega
-              rw [hte, Nat.add_mul_div_left _ _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_left] at hti
-              rw [hme, Nat.add_mul_div_left _ _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_left]
-              exact h i hik hti
-            · have heq : i = k := by omega
-              subst i
-              have hq : m / 2 ^ k = 1 :=
-                Nat.le_antisymm (Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hkpos).mpr (by omega)))
-                  ((Nat.le_div_iff_mul_le hkpos).mpr (by omega))
-              rw [hq]
-          · intro hall i hik hti
-            have h2k : 2 ^ k = 2 ^ i * (2 * 2 ^ (k - i - 1)) := by
-              have h1 : k = i + 1 + (k - i - 1) := by omega
-              conv_lhs => rw [h1, Nat.pow_add, Nat.pow_add, Nat.pow_one]
-              exact Nat.mul_assoc _ _ _
-            have hme : m = (m - 2 ^ k) + 2 ^ i * (2 * 2 ^ (k - i - 1)) := by omega
-            have hte : t = (t - 2 ^ k) + 2 ^ i * (2 * 2 ^ (k - i - 1)) := by omega
-            have hti' : (t / 2 ^ i) % 2 = 1 := by
-              rw [hte, Nat.add_mul_div_left _ _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_left]; exact hti
-            have hmi := hall i (by omega) hti'
-            rw [hme, Nat.add_mul_div_left _ _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_left] at hmi
-            exact hmi
 
 end C100a

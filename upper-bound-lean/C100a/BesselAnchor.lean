@@ -2,7 +2,6 @@ module
 
 public import C100a.BesselAsymp
 public import C100a.BochnerData
-public import C100a.CombData
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -26,9 +25,15 @@ def FixedIv.sqrtNonneg (base : Nat) (a : FixedIv) : FixedIv :=
   let nHi := a.hi.toNat * base
   let gLo := if nLo == 0 then 0 else newtonSqrt 16 nLo (a.lo.toNat + base)
   let loN := if gLo * gLo ≤ nLo then gLo else 0
-  let gHi := if nHi == 0 then 0 else newtonSqrt 16 nHi (a.hi.toNat + base)
-  let hiN := if nHi ≤ gHi * gHi then gHi
-             else if nHi ≤ (gHi + 1) * (gHi + 1) then gHi + 1 else nHi + 1
+  let hiN :=
+    if nHi ≤ loN * loN then loN
+    else if nHi ≤ (loN + 1) * (loN + 1) then loN + 1
+    else if nHi ≤ (loN + 2) * (loN + 2) then loN + 2
+    else if nHi ≤ (loN + 3) * (loN + 3) then loN + 3
+    else
+      let gHi := if nHi == 0 then 0 else newtonSqrt 16 nHi (a.hi.toNat + base)
+      if nHi ≤ gHi * gHi then gHi
+      else if nHi ≤ (gHi + 1) * (gHi + 1) then gHi + 1 else nHi + 1
   ⟨Int.ofNat loN, Int.ofNat hiN⟩
 
 theorem FixedIv.sqrtNonneg_sound {base : Nat} (hb : 0 < base) {a : FixedIv} {x : ℝ}
@@ -50,9 +55,15 @@ theorem FixedIv.sqrtNonneg_sound {base : Nat} (hb : 0 < base) {a : FixedIv} {x :
   set nHi := a.hi.toNat * base
   set gLo := if nLo == 0 then 0 else newtonSqrt 16 nLo (a.lo.toNat + base)
   set loN := if gLo * gLo ≤ nLo then gLo else 0
-  set gHi := if nHi == 0 then 0 else newtonSqrt 16 nHi (a.hi.toNat + base)
-  set hiN := if nHi ≤ gHi * gHi then gHi
-             else if nHi ≤ (gHi + 1) * (gHi + 1) then gHi + 1 else nHi + 1
+  set hiN :=
+    if nHi ≤ loN * loN then loN
+    else if nHi ≤ (loN + 1) * (loN + 1) then loN + 1
+    else if nHi ≤ (loN + 2) * (loN + 2) then loN + 2
+    else if nHi ≤ (loN + 3) * (loN + 3) then loN + 3
+    else
+      let gHi := if nHi == 0 then 0 else newtonSqrt 16 nHi (a.hi.toNat + base)
+      if nHi ≤ gHi * gHi then gHi
+      else if nHi ≤ (gHi + 1) * (gHi + 1) then gHi + 1 else nHi + 1
   constructor
   · rw [Real.le_sqrt (by positivity) hx_nn]
     have hsqN : loN * loN ≤ nLo := by
@@ -66,10 +77,8 @@ theorem FixedIv.sqrtNonneg_sound {base : Nat} (hb : 0 < base) {a : FixedIv} {x :
     exact le_trans h1 hx.1
   · rw [Real.sqrt_le_left (by positivity)]
     have hsqN : nHi ≤ hiN * hiN := by
-      dsimp only [hiN]; split_ifs with h1 h2
-      · exact h1
-      · exact h2
-      · nlinarith
+      dsimp only [hiN]
+      split_ifs <;> first | assumption | nlinarith
     have hsqR : ((nHi : Nat) : ℝ) ≤ (hiN : ℝ) ^ 2 := by rw [sq]; exact_mod_cast hsqN
     have hhiR : (a.hi.toNat : ℝ) = (a.hi : ℝ) := by exact_mod_cast hhiN
     have h2 : fixedVal base a.hi ≤ ((hiN : ℝ) / (base : ℝ)) ^ 2 := by

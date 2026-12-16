@@ -56,20 +56,25 @@ lemma volume_disk2_toReal (x₀ : ℝ × ℝ) {R : ℝ} (hR : 0 ≤ R) :
     (volume (disk2 x₀ R)).toReal = Real.pi * R ^ 2 := by
   rw [volume_disk2_eq_pi_mul_sq x₀ hR, ENNReal.toReal_ofReal (by positivity)]
 
-lemma pqRadius_le_three (pq : Int × Int) (hpq : pq ∈ pairClassesPQ) :
-    0 ≤ pqRadius pq ∧ pqRadius pq ≤ 3 := by
+lemma pqRadius_le_four (pq : Int × Int) (hpq : pq ∈ pairClassesPQ) :
+    0 ≤ pqRadius pq ∧ pqRadius pq ≤ 4 := by
   refine ⟨Real.sqrt_nonneg _, ?_⟩
-  have hchk : pairClassesPQ.all (fun p => decide (p.1 + 6 * |p.2| ≤ 108)) = true := by rfl
+  have hchk : pairClassesPQ.all (fun p => decide (p.1 + (if 0 ≤ p.2 then 6 * p.2 else 0) ≤ 16 * (radDen : Int))) = true := by decide +kernel
   have h1 := of_decide_eq_true ((List.all_eq_true.mp hchk) pq hpq)
   have hs33 : Real.sqrt 33 ≤ 6 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
-  have hq : (pq.2 : ℝ) * Real.sqrt 33 ≤ 6 * |(pq.2 : ℝ)| :=
-    le_trans (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.sqrt_nonneg _))
-      (by linarith [mul_le_mul_of_nonneg_left hs33 (abs_nonneg (pq.2 : ℝ))])
-  have hcast : (pq.1 : ℝ) + 6 * |(pq.2 : ℝ)| ≤ 108 := by
-    have : ((pq.1 + 6 * |pq.2| : Int) : ℝ) ≤ 108 := by exact_mod_cast h1
-    simpa [Int.cast_abs] using this
+  have hcast : (pq.1 : ℝ) + (pq.2 : ℝ) * Real.sqrt 33 ≤ 16 * (radDen : ℝ) := by
+    by_cases h2 : 0 ≤ pq.2
+    · rw [ite_eq_left h2] at h1
+      have h1R : (pq.1 : ℝ) + 6 * (pq.2 : ℝ) ≤ 16 * (radDen : ℝ) := by exact_mod_cast h1
+      have h2R : (0 : ℝ) ≤ (pq.2 : ℝ) := by exact_mod_cast h2
+      linarith only [h1R, mul_le_mul_of_nonneg_left hs33 h2R]
+    · rw [ite_eq_right h2, add_zero] at h1
+      have h1R : (pq.1 : ℝ) ≤ 16 * (radDen : ℝ) := by exact_mod_cast h1
+      have h2R : (pq.2 : ℝ) ≤ 0 := by exact_mod_cast (le_of_not_ge h2)
+      linarith only [h1R, mul_nonpos_of_nonpos_of_nonneg h2R (Real.sqrt_nonneg 33)]
+  have hrd : (0 : ℝ) < (radDen : ℝ) := by unfold radDen; norm_num
   unfold pqRadius
-  rw [Real.sqrt_le_left (by norm_num)]; linarith
+  rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ hrd]; linarith
 
 lemma shift_disk_diff_le {x₀ v : ℝ × ℝ} {R r : ℝ} (hr : 0 ≤ r) (hrR : r < R)
     (hv : sqDist2 v (0, 0) ≤ r ^ 2) {g : ℝ × ℝ → ℝ}
@@ -171,11 +176,11 @@ lemma shift_disk_diff_le {x₀ v : ℝ × ℝ} {R r : ℝ} (hr : 0 ≤ r) (hrR :
 theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
     (hAm : MeasurableSet A) (hAfree : AvoidsUnitEquilateralTriangle A) :
     ∃ R₀ : ℝ, ∀ R ≥ R₀, ∀ x : EuclideanSpace ℝ (Fin 2),
-      ballDensity A x R ≤ (5494172 : ℝ) / (10000000 : ℝ) := by
+      ballDensity A x R ≤ (546519445 : ℝ) / (1000000000 : ℝ) := by
   have hacc := of_decide_eq_true comb_accounting_ok
   rcases hacc with ⟨hE_eq, hA_eq, hA_pos, hB_pos, hDeriv_pos, hSlack⟩
   set pU : ℝ := (boundNum : ℝ) / (boundDen : ℝ)
-  have hU_eq : pU = (5494172 : ℝ) / (10000000 : ℝ) := by
+  have hU_eq : pU = (546519445 : ℝ) / (1000000000 : ℝ) := by
     dsimp only [pU]; unfold boundNum boundDen; norm_num
   have hD_pos : (0 : ℝ) < (dRat : ℝ) := by unfold dRat; norm_num
   have hA_R : (0 : ℝ) < (aInt : ℝ) := by exact_mod_cast hA_pos
@@ -194,7 +199,7 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
   set slack := (aInt : ℝ) * pU ^ 2 + (eInt : ℝ) * pU - (bInt : ℝ)
   set C_sum : ℝ := (cInInt.map fun (c : Int) => |(c : ℝ)|).sum
   have hCsum_nn : 0 ≤ C_sum := List.sum_nonneg fun z hz => by rcases List.mem_map.mp hz with ⟨_, _, rfl⟩; exact abs_nonneg _
-  set K_err : ℝ := 36 * C_sum + 15 * (bInt : ℝ) + 1
+  set K_err : ℝ := 48 * C_sum + 15 * (bInt : ℝ) + 1
   have hK_pos : 0 < K_err := by dsimp only [K_err]; linarith
   refine ⟨max 10 (K_err / slack + 1), fun R hR x => ?_⟩
   have hR10 : 10 ≤ R := le_trans (le_max_left _ _) hR
@@ -209,9 +214,9 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
   have hSfree : AvoidsUnitTri2 S := by
     rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ _ ⟨r, hr, rfl⟩ hpq hqr hpr
     rw [← dist_sq_eq_sqDist2] at hpq hqr hpr
-    have hd1 : dist p q = 1 := by nlinarith [dist_nonneg (x := p) (y := q)]
-    have hd2 : dist q r = 1 := by nlinarith [dist_nonneg (x := q) (y := r)]
-    have hd3 : dist p r = 1 := by nlinarith [dist_nonneg (x := p) (y := r)]
+    have hd1 : dist p q = 1 := by nlinarith only [hpq, dist_nonneg (x := p) (y := q)]
+    have hd2 : dist q r = 1 := by nlinarith only [hqr, dist_nonneg (x := q) (y := r)]
+    have hd3 : dist p r = 1 := by nlinarith only [hpr, dist_nonneg (x := p) (y := r)]
     exact hAfree p hp q hq r hr hd1 hd2 hd3
   set x₀ := e2Equiv x
   let W := disk2 x₀ R
@@ -227,7 +232,7 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
       ext p; simp only [mem_preimage, W, disk2, mem_ofPred_eq, Metric.mem_ball, x₀]
       rw [← dist_sq_eq_sqDist2]
       constructor
-      · intro h; nlinarith [dist_nonneg (x := p) (y := x)]
+      · intro h; nlinarith only [h, dist_nonneg (x := p) (y := x), hRpos]
       · intro h; exact pow_lt_pow_left₀ h dist_nonneg (by norm_num)
     have hS'_pre : e2Equiv ⁻¹' S' = A ∩ Metric.ball x R := by
       rw [Set.preimage_inter, hball_pre, Set.preimage_image_eq _ e2Equiv.injective]
@@ -275,14 +280,14 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
     rw [hif, hiw, hvol_S']; ring
   have hrad_bd : ∀ pq ∈ pairClassesPQ,
       |radAutocorr2 h (pqRadius pq) - (radAutocorr2 f (pqRadius pq) - d ^ 2 * (volume W).toReal)| ≤
-        (36 / R) * (volume W).toReal := by
+        (48 / R) * (volume W).toReal := by
     intro pq hpq
-    obtain ⟨hr0, hr3⟩ := pqRadius_le_three pq hpq
+    obtain ⟨hr0, hr3⟩ := pqRadius_le_four pq hpq
     set r := pqRadius pq
     have hr0' : 0 ≤ r := hr0
-    have hr3' : r ≤ 3 := hr3
+    have hr3' : r ≤ 4 := hr3
     have hpt_v : ∀ v : ℝ × ℝ, sqDist2 v (0, 0) ≤ r ^ 2 →
-        |autocorr2 h v - (autocorr2 f v - d ^ 2 * (volume W).toReal)| ≤ (36 / R) * (volume W).toReal := by
+        |autocorr2 h v - (autocorr2 f v - d ^ 2 * (volume W).toReal)| ≤ (48 / R) * (volume W).toReal := by
       intro v hv
       have hff := integrable_shift_mul_of_memLp2 hf_lp hf_lp v
       have hfw := integrable_shift_mul_of_memLp2 hf_lp hw_lp v
@@ -361,9 +366,9 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
       have hb2 := shift_disk_diff_le (x₀ := x₀) (R := R) hr0' hrR hvn hf_m hf01.1 hf01.2
       have hb3 := shift_disk_diff_le (x₀ := x₀) (R := R) hr0' hrR hv hw_m hw01.1 hw01.2
       have hvol_eq : (volume W).toReal = Real.pi * R ^ 2 := volume_disk2_toReal x₀ hRpos.le
-      have h4pi : 4 * Real.pi * r * R ≤ (12 / R) * (volume W).toReal := by
+      have h4pi : 4 * Real.pi * r * R ≤ (16 / R) * (volume W).toReal := by
         rw [hvol_eq]
-        have heq : (12 / R) * (Real.pi * R ^ 2) = 12 * Real.pi * R := by field_simp [hRpos.ne']
+        have heq : (16 / R) * (Real.pi * R ^ 2) = 16 * Real.pi * R := by field_simp [hRpos.ne']
         have hpiR : 0 ≤ Real.pi * R := mul_nonneg Real.pi_pos.le hRpos.le
         rw [heq]; nlinarith only [hr3', hpiR]
       rw [hexp]
@@ -373,22 +378,22 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
       have ht2 := abs_add_le ((-d) * (∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * f y))
           ((-d) * (∫ y, (w (y.1 + (-v.1), y.2 + (-v.2)) - w y) * f y))
       have hd2_le1 : d ^ 2 ≤ 1 := by nlinarith only [hd_nn, hd_le1]
-      have ht1_1 : |(-d) * (∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * f y)| ≤ (12 / R) * (volume W).toReal := by
+      have ht1_1 : |(-d) * (∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * f y)| ≤ (16 / R) * (volume W).toReal := by
         rw [abs_mul, abs_neg, abs_of_nonneg hd_nn]
         have h1 : d * |∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * f y| ≤ 1 * (4 * Real.pi * r * R) :=
           mul_le_mul hd_le1 hb1 (abs_nonneg _) zero_le_one
         linarith only [h1, h4pi]
-      have ht1_2 : |(-d) * (∫ y, (w (y.1 + (-v.1), y.2 + (-v.2)) - w y) * f y)| ≤ (12 / R) * (volume W).toReal := by
+      have ht1_2 : |(-d) * (∫ y, (w (y.1 + (-v.1), y.2 + (-v.2)) - w y) * f y)| ≤ (16 / R) * (volume W).toReal := by
         rw [abs_mul, abs_neg, abs_of_nonneg hd_nn]
         have h2 : d * |∫ y, (w (y.1 + (-v.1), y.2 + (-v.2)) - w y) * f y| ≤ 1 * (4 * Real.pi * r * R) :=
           mul_le_mul hd_le1 hb2 (abs_nonneg _) zero_le_one
         linarith only [h2, h4pi]
-      have ht1_3 : |d ^ 2 * (∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * w y)| ≤ (12 / R) * (volume W).toReal := by
+      have ht1_3 : |d ^ 2 * (∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * w y)| ≤ (16 / R) * (volume W).toReal := by
         rw [abs_mul, abs_of_nonneg (sq_nonneg d)]
         have h3 : d ^ 2 * |∫ y, (w (y.1 + v.1, y.2 + v.2) - w y) * w y| ≤ 1 * (4 * Real.pi * r * R) :=
           mul_le_mul hd2_le1 hb3 (abs_nonneg _) zero_le_one
         linarith only [h3, h4pi]
-      have h36 : 3 * ((12 / R) * (volume W).toReal) = (36 / R) * (volume W).toReal := by ring
+      have h36 : 3 * ((16 / R) * (volume W).toReal) = (48 / R) * (volume W).toReal := by ring
       linarith only [ht1, ht2, ht1_1, ht1_2, ht1_3, h36]
     unfold radAutocorr2
     have h2pi : (0 : ℝ) < 2 * Real.pi := by positivity
@@ -421,12 +426,12 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
         have heq : (r * Real.cos θ - 0) ^ 2 + (r * Real.sin θ - 0) ^ 2 = r ^ 2 * (Real.sin θ ^ 2 + Real.cos θ ^ 2) := by ring
         rw [heq, hs, mul_one]))
     rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at hmono
-    have hcancel : (1 / (2 * Real.pi)) * ((2 * Real.pi) * ((36 / R) * (volume W).toReal)) = (36 / R) * (volume W).toReal := by
+    have hcancel : (1 / (2 * Real.pi)) * ((2 * Real.pi) * ((48 / R) * (volume W).toReal)) = (48 / R) * (volume W).toReal := by
       field_simp [h2pi.ne']
     calc (1 / (2 * Real.pi)) * |∫ θ in (0 : ℝ)..(2 * Real.pi), _|
-        ≤ (1 / (2 * Real.pi)) * ((2 * Real.pi) * ((36 / R) * (volume W).toReal)) :=
+        ≤ (1 / (2 * Real.pi)) * ((2 * Real.pi) * ((48 / R) * (volume W).toReal)) :=
           mul_le_mul_of_nonneg_left (le_trans hle hmono) (one_div_pos.mpr h2pi).le
-      _ = (36 / R) * (volume W).toReal := hcancel
+      _ = (48 / R) * (volume W).toReal := hcancel
   have hboch := bochner_autocorr_nonneg_l2 hh_lp
   have hboch_scaled : 0 ≤ (c0Int : ℝ) * autocorr2 h (0, 0) +
       (List.zipWith (fun pq (c : Int) => (c : ℝ) * radAutocorr2 h (pqRadius pq)) pairClassesPQ cInInt).sum := by
@@ -447,13 +452,13 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
   have hlist_err :
       (List.zipWith (fun pq (c : Int) => (c : ℝ) * radAutocorr2 h (pqRadius pq)) pairClassesPQ cInInt).sum ≤
       (List.zipWith (fun pq (c : Int) => (c : ℝ) * radAutocorr2 f (pqRadius pq)) pairClassesPQ cInInt).sum -
-        (cInInt.sum : ℝ) * (d ^ 2 * (volume W).toReal) + C_sum * ((36 / R) * (volume W).toReal) := by
+        (cInInt.sum : ℝ) * (d ^ 2 * (volume W).toReal) + C_sum * ((48 / R) * (volume W).toReal) := by
     have hgen : ∀ (pqs : List (Int × Int)) (cs : List Int),
         pqs.length = cs.length → (∀ pq ∈ pqs, pq ∈ pairClassesPQ) →
         (List.zipWith (fun pq (c : Int) => (c : ℝ) * radAutocorr2 h (pqRadius pq)) pqs cs).sum ≤
         (List.zipWith (fun pq (c : Int) => (c : ℝ) * radAutocorr2 f (pqRadius pq)) pqs cs).sum -
           (cs.sum : ℝ) * (d ^ 2 * (volume W).toReal) +
-          (cs.map fun (c : Int) => |(c : ℝ)|).sum * ((36 / R) * (volume W).toReal) := by
+          (cs.map fun (c : Int) => |(c : ℝ)|).sum * ((48 / R) * (volume W).toReal) := by
       intro pqs; induction pqs with
       | nil => intro cs hl _; cases cs with | nil => simp | cons _ _ => simp at hl
       | cons pq pr ih =>
@@ -462,14 +467,15 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
           have h1 := hrad_bd pq (hmem pq (List.mem_cons_self ..))
           have hterm : (c : ℝ) * radAutocorr2 h (pqRadius pq) ≤
               (c : ℝ) * (radAutocorr2 f (pqRadius pq) - d ^ 2 * (volume W).toReal) +
-                |(c : ℝ)| * ((36 / R) * (volume W).toReal) := by
+                |(c : ℝ)| * ((48 / R) * (volume W).toReal) := by
             have habs : |(c : ℝ) * (radAutocorr2 h (pqRadius pq) - (radAutocorr2 f (pqRadius pq) - d ^ 2 * (volume W).toReal))| ≤
-                |(c : ℝ)| * ((36 / R) * (volume W).toReal) := by
+                |(c : ℝ)| * ((48 / R) * (volume W).toReal) := by
               rw [abs_mul]; exact mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
             linarith only [(abs_le.mp habs).2]
           have hrest := ih cr (by simpa using hl) (fun q hq => hmem q (List.mem_cons_of_mem _ hq))
           linarith only [hterm, hrest]
-    exact hgen pairClassesPQ cInInt (by decide) (fun _ h => h)
+    have hgen_ok : pairClassesPQ.length = cInInt.length := by decide
+    exact hgen pairClassesPQ cInInt hgen_ok (fun _ h => h)
   have hcomb := e2Avg_comb_bound hRpos hS'm inter_subset_right hS'free
   have hvol_out : (volume (disk2 x₀ (R + 5))).toReal ≤ (1 + 15 / R) * (volume W).toReal := by
     dsimp only [W]
@@ -486,13 +492,13 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
         (List.zipWith (fun pq (c : Int) => (c : ℝ) * radAutocorr2 f (pqRadius pq)) pairClassesPQ cInInt).sum ≤
         (bInt : ℝ) * ((1 + 15 / R) * (volume W).toReal) :=
       le_trans hcomb (mul_le_mul_of_nonneg_left hvol_out hB_R.le)
-    have hK_ge : (36 * C_sum + 15 * (bInt : ℝ)) / R ≤ K_err / R :=
+    have hK_ge : (48 * C_sum + 15 * (bInt : ℝ)) / R ≤ K_err / R :=
       div_le_div_of_nonneg_right (by dsimp only [K_err]; linarith) hRpos.le
     have hcomb3 : ((c0Int : ℝ) + (cInInt.sum : ℝ)) * d ^ 2 * (volume W).toReal +
         ((vInt.sum : ℝ) - (c0Int : ℝ)) * d * (volume W).toReal ≤
-        ((bInt : ℝ) + (36 * C_sum + 15 * (bInt : ℝ)) / R) * (volume W).toReal := by
-      have hre : ((bInt : ℝ) + (36 * C_sum + 15 * (bInt : ℝ)) / R) * (volume W).toReal =
-          (bInt : ℝ) * ((1 + 15 / R) * (volume W).toReal) + C_sum * ((36 / R) * (volume W).toReal) := by ring
+        ((bInt : ℝ) + (48 * C_sum + 15 * (bInt : ℝ)) / R) * (volume W).toReal := by
+      have hre : ((bInt : ℝ) + (48 * C_sum + 15 * (bInt : ℝ)) / R) * (volume W).toReal =
+          (bInt : ℝ) * ((1 + 15 / R) * (volume W).toReal) + C_sum * ((48 / R) * (volume W).toReal) := by ring
       have hreL : ((c0Int : ℝ) + (cInInt.sum : ℝ)) * d ^ 2 * (volume W).toReal +
           ((vInt.sum : ℝ) - (c0Int : ℝ)) * d * (volume W).toReal =
           (vInt.sum : ℝ) * (d * (volume W).toReal) - (c0Int : ℝ) * ((d - d ^ 2) * (volume W).toReal) +
@@ -501,7 +507,7 @@ theorem ballDensity_eventually_le (A : Set (EuclideanSpace ℝ (Fin 2)))
     rw [← hA_cast, ← hE_cast] at hcomb3
     calc ((aInt : ℝ) * d ^ 2 + (eInt : ℝ) * d) * (volume W).toReal
         = (aInt : ℝ) * d ^ 2 * (volume W).toReal + (eInt : ℝ) * d * (volume W).toReal := by ring
-      _ ≤ ((bInt : ℝ) + (36 * C_sum + 15 * (bInt : ℝ)) / R) * (volume W).toReal := hcomb3
+      _ ≤ ((bInt : ℝ) + (48 * C_sum + 15 * (bInt : ℝ)) / R) * (volume W).toReal := hcomb3
       _ ≤ ((bInt : ℝ) + K_err / R) * (volume W).toReal :=
           mul_le_mul_of_nonneg_right (add_le_add (le_refl _) hK_ge) hV_pos.le
   have hquad : (aInt : ℝ) * d ^ 2 + (eInt : ℝ) * d ≤ (bInt : ℝ) + K_err / R :=
@@ -711,14 +717,14 @@ private lemma squareDensity_le_of_ball_bound (A : Set (EuclideanSpace ℝ (Fin 2
 theorem c100a_target_proved : TargetStatement := by
   have hsq_banach : ∀ A : Set (EuclideanSpace ℝ (Fin 2)),
       MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-        squareUpperBanachDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ) := by
+        squareUpperBanachDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ) := by
     intro A hAm hAfree
     obtain ⟨R₀, hR₀⟩ := ballDensity_eventually_le A hAm hAfree
     set R : ℝ := max R₀ 1
     have hRpos : 0 < R := lt_of_lt_of_le zero_lt_one (le_max_right R₀ 1)
-    have hball : ∀ x, ballDensity A x R ≤ (5494172 : ℝ) / (10000000 : ℝ) :=
+    have hball : ∀ x, ballDensity A x R ≤ (546519445 : ℝ) / (1000000000 : ℝ) :=
       hR₀ R (le_max_left R₀ 1)
-    have hB0 : (0 : ℝ) ≤ (5494172 : ℝ) / (10000000 : ℝ) := by norm_num
+    have hB0 : (0 : ℝ) ≤ (546519445 : ℝ) / (1000000000 : ℝ) := by norm_num
     refine le_of_forall_pos_le_add fun ε hε => ?_
     unfold squareUpperBanachDensity
     refine Filter.limsup_le_of_le
@@ -726,7 +732,7 @@ theorem c100a_target_proved : TargetStatement := by
     · filter_upwards [Filter.eventually_ge_atTop (2 * R + 1)] with L hL
       have hLgt : 2 * R < L := by linarith
       have hbd : BddAbove (Set.range fun u => squareDensity A u L) :=
-        ⟨(5494172 : ℝ) / (10000000 : ℝ) + 4 * R / L, by
+        ⟨(546519445 : ℝ) / (1000000000 : ℝ) + 4 * R / L, by
           rintro _ ⟨u, rfl⟩; exact squareDensity_le_of_ball_bound A hAm hRpos hB0 hball u hLgt⟩
       exact le_csSup_of_le hbd ⟨0, rfl⟩ (by unfold squareDensity; positivity)
     · filter_upwards [Filter.eventually_ge_atTop (max (2 * R + 1) (4 * R / ε))] with L hL
@@ -740,7 +746,7 @@ theorem c100a_target_proved : TargetStatement := by
       refine csSup_le (Set.range_nonempty _) ?_
       rintro _ ⟨u, rfl⟩
       linarith [squareDensity_le_of_ball_bound A hAm hRpos hB0 hball u hLgt]
-  have hC_sq : C_100a_square ≤ (5494172 : ℝ) / (10000000 : ℝ) := by
+  have hC_sq : C_100a_square ≤ (546519445 : ℝ) / (1000000000 : ℝ) := by
     unfold C_100a_square
     refine csSup_le ?_ ?_
     · exact ⟨squareUpperBanachDensity ∅, ∅, MeasurableSet.empty, fun _ hp => False.elim hp, rfl⟩
@@ -748,20 +754,20 @@ theorem c100a_target_proved : TargetStatement := by
       exact hsq_banach A hAm hAfree
   have hbanach : ∀ A : Set (EuclideanSpace ℝ (Fin 2)),
       MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-        upperBanachDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ) := by
+        upperBanachDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ) := by
     intro A hAm hAfree
     obtain ⟨R₀, hR₀⟩ := ballDensity_eventually_le A hAm hAfree
     unfold upperBanachDensity
     refine Filter.limsup_le_of_le (Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop (x := (0 : ℝ)) ?_) ?_
     · filter_upwards [Filter.eventually_ge_atTop (max R₀ 1)] with R hR
       have hbd : BddAbove (Set.range fun x => ballDensity A x R) :=
-        ⟨(5494172 : ℝ) / (10000000 : ℝ), by rintro _ ⟨x, rfl⟩; exact hR₀ R (le_trans (le_max_left _ _) hR) x⟩
+        ⟨(546519445 : ℝ) / (1000000000 : ℝ), by rintro _ ⟨x, rfl⟩; exact hR₀ R (le_trans (le_max_left _ _) hR) x⟩
       exact le_csSup_of_le hbd ⟨0, rfl⟩ (by unfold ballDensity; positivity)
     · filter_upwards [Filter.eventually_ge_atTop R₀] with R hR
       exact csSup_le (Set.range_nonempty _) (by rintro _ ⟨x, rfl⟩; exact hR₀ R hR x)
   have hdens : ∀ A : Set (EuclideanSpace ℝ (Fin 2)),
       MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-        upperDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ) := by
+        upperDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ) := by
     intro A hAm hAfree
     obtain ⟨R₀, hR₀⟩ := ballDensity_eventually_le A hAm hAfree
     unfold upperDensity

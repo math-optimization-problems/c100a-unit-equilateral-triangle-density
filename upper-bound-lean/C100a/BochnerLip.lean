@@ -38,21 +38,21 @@ private lemma getD_zip {α β : Type*} (da : α) (db : β) :
       getD_zip da db xs ys i (Nat.lt_of_succ_lt_succ hx) (Nat.lt_of_succ_lt_succ hy)
 
 theorem rad_cIn_cr_sound :
-    (∀ i < 20, (radIvLits.getD i ⟨0, 0⟩).contains bochBase (pqRadius (pairClassesPQ.getD i (0, 0)))) ∧
-    (∀ i < 20, (cInIvLits.getD i ⟨0, 0⟩).contains bochBase ((cInInt.getD i 0 : ℝ) / (dRat : ℝ))) ∧
-    (∀ i < 20, (crIvLits.getD i ⟨0, 0⟩).contains bochBase
+    (∀ i < 108, (radIvLits.getD i ⟨0, 0⟩).contains bochBase (pqRadius (pairClassesPQ.getD i (0, 0)))) ∧
+    (∀ i < 108, (cInIvLits.getD i ⟨0, 0⟩).contains bochBase ((cInInt.getD i 0 : ℝ) / (dRat : ℝ))) ∧
+    (∀ i < 108, (crIvLits.getD i ⟨0, 0⟩).contains bochBase
       (((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) * pqRadius (pairClassesPQ.getD i (0, 0)))) := by
   have hs33 : ((FixedIv.ofInt bochBase 33).sqrtNonneg bochBase).contains bochBase (Real.sqrt 33) :=
     FixedIv.sqrtNonneg_sound bochBase_pos (by decide) (by simpa using FixedIv.ofInt_sound bochBase_pos 33)
-  have hlenPQ : pairClassesPQ.length = 20 := by decide
-  have hlenC : cInInt.length = 20 := by decide
-  have hrad : ∀ i < 20, (radIvLits.getD i ⟨0, 0⟩).contains bochBase (pqRadius (pairClassesPQ.getD i (0, 0))) := by
+  have hlenPQ : pairClassesPQ.length = 108 := by decide
+  have hlenC : cInInt.length = 108 := by decide
+  have hrad : ∀ i < 108, (radIvLits.getD i ⟨0, 0⟩).contains bochBase (pqRadius (pairClassesPQ.getD i (0, 0))) := by
     intro i hi
     rw [← tables_eq.1]
     have hget : computeRadIvs.getD i ⟨0, 0⟩ =
         let s33 := (FixedIv.ofInt bochBase 33).sqrtNonneg bochBase
         let pq := pairClassesPQ.getD i (0, 0)
-        ((((FixedIv.ofInt bochBase pq.1).add ((FixedIv.ofInt bochBase pq.2).mul bochBase s33)).divNat 12)).sqrtNonneg bochBase := by
+        ((((FixedIv.ofInt bochBase pq.1).add ((FixedIv.ofInt bochBase pq.2).mul bochBase s33)).divNat radDen)).sqrtNonneg bochBase := by
       simp [computeRadIvs, List.getD_eq_getElem?_getD, List.getElem?_map,
         List.getElem?_eq_getElem (by omega : i < pairClassesPQ.length)]
     rw [hget]
@@ -66,7 +66,7 @@ theorem rad_cIn_cr_sound :
       (FixedIv.divNat_sound bochBase_pos (by decide)
         (FixedIv.add_sound (FixedIv.ofInt_sound bochBase_pos pq.1)
           (FixedIv.mul_sound bochBase_pos (FixedIv.ofInt_sound bochBase_pos pq.2) hs33)))
-  have hcIn : ∀ i < 20, (cInIvLits.getD i ⟨0, 0⟩).contains bochBase ((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) := by
+  have hcIn : ∀ i < 108, (cInIvLits.getD i ⟨0, 0⟩).contains bochBase ((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) := by
     intro i hi
     rw [← tables_eq.2.1]
     have hget : computeCInIvs.getD i ⟨0, 0⟩ = FixedIv.ofRat bochBase (cInInt.getD i 0) dRat := by
@@ -74,12 +74,12 @@ theorem rad_cIn_cr_sound :
         List.getElem?_eq_getElem (by omega : i < cInInt.length)]
     rw [hget]
     exact FixedIv.ofRat_sound bochBase_pos _ (q := dRat) (by decide)
-  have hcr : ∀ i < 20, (crIvLits.getD i ⟨0, 0⟩).contains bochBase
+  have hcr : ∀ i < 108, (crIvLits.getD i ⟨0, 0⟩).contains bochBase
       (((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) * pqRadius (pairClassesPQ.getD i (0, 0))) := by
     intro i hi
     rw [← tables_eq.2.2.1]
-    have hlen1 : computeCInIvs.length = 20 := by rw [tables_eq.2.1]; decide
-    have hlen2 : computeRadIvs.length = 20 := by rw [tables_eq.1]; decide
+    have hlen1 : computeCInIvs.length = 108 := by rw [tables_eq.2.1]; decide
+    have hlen2 : computeRadIvs.length = 108 := by rw [tables_eq.1]; decide
     have hget : computeCrIvs.getD i ⟨0, 0⟩ =
         (computeCInIvs.getD i ⟨0, 0⟩).mul bochBase (computeRadIvs.getD i ⟨0, 0⟩) :=
       getD_zipWith (FixedIv.mul bochBase) (⟨0, 0⟩ : FixedIv) (⟨0, 0⟩ : FixedIv) (⟨0, 0⟩ : FixedIv)
@@ -101,46 +101,46 @@ theorem foldl_add_sound {α : Type*} (L : List α) (fIv : α → FixedIv) (fR : 
         (fun b hb => hstep b (List.mem_cons_of_mem _ hb))
       simpa [List.foldl_cons, List.map_cons, List.sum_cons, add_assoc] using hrest
 
-theorem evalGIv_sound (xiInt : Int)
-    (hready : radIvLits.all (fun ri => checkZReady (ri.mul bochBase (FixedIv.point xiInt))) = true) :
-    (evalGIv xiInt).contains bochBase (bochnerG (fixedVal bochBase xiInt)) := by
+theorem evalGIv_sound (coarse : Bool) (xiInt : Int)
+    (hready : radIvLits.all (fun ri => checkZReadyVal coarse (ri.mul bochBase (FixedIv.point xiInt))) = true) :
+    (evalGIv coarse xiInt).contains bochBase (bochnerG (fixedVal bochBase xiInt)) := by
   have htab := rad_cIn_cr_sound
   have hc0 : c0IvLit.contains bochBase ((c0Int : ℝ) / (dRat : ℝ)) := by
     rw [← tables_eq.2.2.2.1]; exact FixedIv.ofRat_sound bochBase_pos c0Int (q := dRat) (by decide)
   have hzip_eq : ∀ (f : FixedIv × FixedIv → FixedIv) (g : Int × Int → Int → ℝ),
-      (∀ i < 20, (f (radIvLits.getD i ⟨0, 0⟩, cInIvLits.getD i ⟨0, 0⟩)).contains bochBase
+      (∀ i < 108, (f (radIvLits.getD i ⟨0, 0⟩, cInIvLits.getD i ⟨0, 0⟩)).contains bochBase
         (g (pairClassesPQ.getD i (0, 0)) (cInInt.getD i 0))) →
       ((List.zip radIvLits cInIvLits).foldl (fun acc p => acc.add (f p)) c0IvLit).contains bochBase
         ((c0Int : ℝ) / (dRat : ℝ) + (List.zipWith g pairClassesPQ cInInt).sum) := by
     intro f g hpt
-    have hl : (List.zip radIvLits cInIvLits).length = 20 := by decide
+    have hl : (List.zip radIvLits cInIvLits).length = 108 := by decide
     have hidx : List.zip radIvLits cInIvLits =
-        (List.range 20).map (fun i => (radIvLits.getD i ⟨0, 0⟩, cInIvLits.getD i ⟨0, 0⟩)) := by
+        (List.range 108).map (fun i => (radIvLits.getD i ⟨0, 0⟩, cInIvLits.getD i ⟨0, 0⟩)) := by
       apply List.ext_getElem (by simp [hl])
       intro i h1 h2
-      have hi20 : i < 20 := by simpa using h2
-      have hlr : radIvLits.length = 20 := by decide
-      have hlc : cInIvLits.length = 20 := by decide
+      have hiN : i < 108 := by simpa using h2
+      have hlr : radIvLits.length = 108 := by decide
+      have hlc : cInIvLits.length = 108 := by decide
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < radIvLits.length),
         List.getElem?_eq_getElem (by omega : i < cInIvLits.length)]
     have hidx2 : List.zipWith g pairClassesPQ cInInt =
-        (List.range 20).map (fun i => g (pairClassesPQ.getD i (0, 0)) (cInInt.getD i 0)) := by
-      have hlp : pairClassesPQ.length = 20 := by decide
-      have hlc : cInInt.length = 20 := by decide
+        (List.range 108).map (fun i => g (pairClassesPQ.getD i (0, 0)) (cInInt.getD i 0)) := by
+      have hlp : pairClassesPQ.length = 108 := by decide
+      have hlc : cInInt.length = 108 := by decide
       apply List.ext_getElem (by simp [hlp, hlc])
       intro i h1 h2
-      have hi20 : i < 20 := by simpa using h2
+      have hiN : i < 108 := by simpa using h2
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < pairClassesPQ.length),
         List.getElem?_eq_getElem (by omega : i < cInInt.length)]
     rw [hidx, hidx2, List.foldl_map]
-    exact foldl_add_sound (List.range 20)
+    exact foldl_add_sound (List.range 108)
       (fun i => f (radIvLits.getD i ⟨0, 0⟩, cInIvLits.getD i ⟨0, 0⟩))
       (fun i => g (pairClassesPQ.getD i (0, 0)) (cInInt.getD i 0))
       c0IvLit ((c0Int : ℝ) / (dRat : ℝ)) hc0
       (fun i hi => hpt i (List.mem_range.mp hi))
   unfold evalGIv bochnerG
   refine hzip_eq _ _ fun i hi => ?_
-  have hlr : radIvLits.length = 20 := by decide
+  have hlr : radIvLits.length = 108 := by decide
   have hmem : radIvLits.getD i ⟨0, 0⟩ ∈ radIvLits := by
     have : radIvLits.getD i ⟨0, 0⟩ = radIvLits[i]'(by omega) := by
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < radIvLits.length)]
@@ -149,46 +149,46 @@ theorem evalGIv_sound (xiInt : Int)
   have hz := FixedIv.mul_sound bochBase_pos (htab.1 i hi) (FixedIv.point_sound bochBase xiInt)
   exact FixedIv.mul_sound bochBase_pos (htab.2.1 i hi) (j0EvalIv_sound hok hz)
 
-theorem evalGDerivIv_sound (xiInt : Int)
-    (hready : radIvLits.all (fun ri => checkZReady (ri.mul bochBase (FixedIv.point xiInt))) = true) :
-    (evalGDerivIv xiInt).contains bochBase (bochnerGDeriv (fixedVal bochBase xiInt)) := by
+theorem evalGDerivIv_sound (coarse : Bool) (xiInt : Int)
+    (hready : radIvLits.all (fun ri => checkZReadyDeriv coarse (ri.mul bochBase (FixedIv.point xiInt))) = true) :
+    (evalGDerivIv coarse xiInt).contains bochBase (bochnerGDeriv (fixedVal bochBase xiInt)) := by
   have htab := rad_cIn_cr_sound
   have h0 : (FixedIv.ofInt bochBase 0).contains bochBase (0 : ℝ) := by
     simpa using FixedIv.ofInt_sound bochBase_pos 0
-  have hlr : radIvLits.length = 20 := by decide
-  have hlcr : crIvLits.length = 20 := by decide
-  have hlp : pairClassesPQ.length = 20 := by decide
-  have hlc : cInInt.length = 20 := by decide
+  have hlr : radIvLits.length = 108 := by decide
+  have hlcr : crIvLits.length = 108 := by decide
+  have hlp : pairClassesPQ.length = 108 := by decide
+  have hlc : cInInt.length = 108 := by decide
   have hidx : List.zip radIvLits crIvLits =
-      (List.range 20).map (fun i => (radIvLits.getD i ⟨0, 0⟩, crIvLits.getD i ⟨0, 0⟩)) := by
+      (List.range 108).map (fun i => (radIvLits.getD i ⟨0, 0⟩, crIvLits.getD i ⟨0, 0⟩)) := by
     apply List.ext_getElem (by simp [hlr, hlcr])
     intro i h1 h2
-    have hi20 : i < 20 := by simpa using h2
+    have hiN : i < 108 := by simpa using h2
     simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < radIvLits.length),
       List.getElem?_eq_getElem (by omega : i < crIvLits.length)]
   have hidx2 : List.zipWith (fun pq (c : Int) => ((c : ℝ) / (dRat : ℝ)) * pqRadius pq * besselJ0Deriv (pqRadius pq * fixedVal bochBase xiInt)) pairClassesPQ cInInt =
-      (List.range 20).map (fun i => ((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) * pqRadius (pairClassesPQ.getD i (0, 0)) *
+      (List.range 108).map (fun i => ((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) * pqRadius (pairClassesPQ.getD i (0, 0)) *
         besselJ0Deriv (pqRadius (pairClassesPQ.getD i (0, 0)) * fixedVal bochBase xiInt)) := by
     apply List.ext_getElem (by simp [hlp, hlc])
     intro i h1 h2
-    have hi20 : i < 20 := by simpa using h2
+    have hiN : i < 108 := by simpa using h2
     simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < pairClassesPQ.length),
       List.getElem?_eq_getElem (by omega : i < cInInt.length)]
   unfold evalGDerivIv bochnerGDeriv
   rw [hidx, hidx2, List.foldl_map]
-  have hres := foldl_add_sound (List.range 20)
-    (fun i => (crIvLits.getD i ⟨0, 0⟩).mul bochBase (j0DerivEvalIv ((radIvLits.getD i ⟨0, 0⟩).mul bochBase (FixedIv.point xiInt))))
+  have hres := foldl_add_sound (List.range 108)
+    (fun i => (crIvLits.getD i ⟨0, 0⟩).mul bochBase (j0DerivEvalIv coarse ((radIvLits.getD i ⟨0, 0⟩).mul bochBase (FixedIv.point xiInt))))
     (fun i => ((cInInt.getD i 0 : ℝ) / (dRat : ℝ)) * pqRadius (pairClassesPQ.getD i (0, 0)) *
       besselJ0Deriv (pqRadius (pairClassesPQ.getD i (0, 0)) * fixedVal bochBase xiInt))
     (FixedIv.ofInt bochBase 0) 0 h0 (fun i hi => by
-      have hi20 := List.mem_range.mp hi
+      have hiN := List.mem_range.mp hi
       have hmem : radIvLits.getD i ⟨0, 0⟩ ∈ radIvLits := by
         have : radIvLits.getD i ⟨0, 0⟩ = radIvLits[i]'(by omega) := by
           simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < radIvLits.length)]
         rw [this]; exact List.getElem_mem _
       have hok := List.all_eq_true.mp hready _ hmem
-      have hz := FixedIv.mul_sound bochBase_pos (htab.1 i hi20) (FixedIv.point_sound bochBase xiInt)
-      exact FixedIv.mul_sound bochBase_pos (htab.2.2 i hi20) (j0DerivEvalIv_sound hok hz))
+      have hz := FixedIv.mul_sound bochBase_pos (htab.1 i hiN) (FixedIv.point_sound bochBase xiInt)
+      exact FixedIv.mul_sound bochBase_pos (htab.2.2 i hiN) (j0DerivEvalIv_sound hok hz))
   simpa using hres
 
 theorem abs_bochnerGDeriv_le_localLip (aInt : Int) (_ha0 : 0 ≤ aInt)
@@ -201,10 +201,10 @@ theorem abs_bochnerGDeriv_le_localLip (aInt : Int) (_ha0 : 0 ≤ aInt)
   have htab := rad_cIn_cr_sound
   have hbr : (0 : ℝ) < (bochBase : ℝ) := Nat.cast_pos.mpr bochBase_pos
   have hM0 : (0 : ℝ) ≤ (7980 : ℝ) / 10000 := by norm_num
-  have hlr : radIvLits.length = 20 := by decide
-  have hlcr : crIvLits.length = 20 := by decide
-  have hlp : pairClassesPQ.length = 20 := by decide
-  have hlc : cInInt.length = 20 := by decide
+  have hlr : radIvLits.length = 108 := by decide
+  have hlcr : crIvLits.length = 108 := by decide
+  have hlp : pairClassesPQ.length = 108 := by decide
+  have hlc : cInInt.length = 108 := by decide
   have hfold_hi : ∀ (L : List (FixedIv × FixedIv)) (f : FixedIv × FixedIv → FixedIv) (acc : FixedIv),
       (L.foldl (fun a p => a.add (f p)) acc).hi = acc.hi + (L.map (fun p => (f p).hi)).sum := by
     intro L f; induction L with
@@ -231,7 +231,7 @@ theorem abs_bochnerGDeriv_le_localLip (aInt : Int) (_ha0 : 0 ≤ aInt)
             have htri := abs_add_le x xr.sum
             unfold fixedVal at h0 hr ⊢; rw [Int.cast_add, add_div]; linarith
   refine habs_sum _ _ (by simp [hlp, hlc, hlr, hlcr]) fun i hi => ?_
-  have hi20 : i < 20 := by simp [hlp, hlc] at hi; exact hi
+  have hiN : i < 108 := by simp [hlp, hlc] at hi; exact hi
   set pq := pairClassesPQ.getD i (0, 0)
   set c := cInInt.getD i 0
   set ri := radIvLits.getD i ⟨0, 0⟩
@@ -264,7 +264,7 @@ theorem abs_bochnerGDeriv_le_localLip (aInt : Int) (_ha0 : 0 ≤ aInt)
     rw [getD_map _ ((⟨0, 0⟩ : FixedIv), (⟨0, 0⟩ : FixedIv)) 0 _ i (by simp [hlr, hlcr]; omega),
       getD_zip (⟨0, 0⟩ : FixedIv) (⟨0, 0⟩ : FixedIv) radIvLits crIvLits i (by omega) (by omega)]
   rw [hget1, hget2]
-  have hcri := htab.2.2 i hi20
+  have hcri := htab.2.2 i hiN
   have habs_cr : |((c : ℝ) / (dRat : ℝ)) * pqRadius pq| ≤ fixedVal bochBase (max (-cri.lo) cri.hi) := by
     rw [abs_le]; unfold fixedVal
     have h1 : -((max (-cri.lo) cri.hi : Int) : ℝ) ≤ (cri.lo : ℝ) := by
@@ -292,7 +292,7 @@ theorem abs_bochnerGDeriv_le_localLip (aInt : Int) (_ha0 : 0 ≤ aInt)
     split_ifs with h30
     · have hsq_pos : 0 < (zIv.sqrtNonneg bochBase).lo := by
         have := hza_ok.2; simp only [zIv, h30, ↓reduceIte, decide_eq_true_eq] at this; exact this
-      have hza := FixedIv.mul_sound bochBase_pos (htab.1 i hi20) (FixedIv.point_sound bochBase aInt)
+      have hza := FixedIv.mul_sound bochBase_pos (htab.1 i hiN) (FixedIv.point_sound bochBase aInt)
       have hz_ge30 : (30 : ℝ) ≤ pqRadius pq * fixedVal bochBase aInt := by
         have h1 : (30 : ℝ) ≤ fixedVal bochBase zIv.lo := by unfold fixedVal; rw [le_div_iff₀ hbr]; exact_mod_cast h30
         exact le_trans h1 hza.1
@@ -363,10 +363,10 @@ theorem abs_bochnerGDeriv2_le_two_l2Half (t : ℝ) :
   rw [hl2_eq, hfold_hi]
   have h0hi : (FixedIv.ofInt bochBase 0).hi = 0 := by decide
   rw [h0hi, zero_add]
-  have hlp : pairClassesPQ.length = 20 := by decide
-  have hlc : cInInt.length = 20 := by decide
-  have hlr : radIvLits.length = 20 := by decide
-  have hlci : cInIvLits.length = 20 := by decide
+  have hlp : pairClassesPQ.length = 108 := by decide
+  have hlc : cInInt.length = 108 := by decide
+  have hlr : radIvLits.length = 108 := by decide
+  have hlci : cInIvLits.length = 108 := by decide
   have habs_sum : ∀ (xs : List ℝ) (ys : List Int), xs.length = ys.length →
       (∀ i < xs.length, |xs.getD i 0| ≤ 2 * fixedVal bochBase (ys.getD i 0)) →
       |xs.sum| ≤ 2 * fixedVal bochBase ys.sum := by
@@ -385,7 +385,7 @@ theorem abs_bochnerGDeriv2_le_two_l2Half (t : ℝ) :
             unfold fixedVal at h0 hr ⊢; rw [Int.cast_add, add_div]; linarith
   unfold bochnerGDeriv2
   refine habs_sum _ _ (by simp [hlp, hlc, hlr, hlci]) fun i hi => ?_
-  have hi20 : i < 20 := by simp [hlp, hlc] at hi; exact hi
+  have hiN : i < 108 := by simp [hlp, hlc] at hi; exact hi
   set pq := pairClassesPQ.getD i (0, 0)
   set c := cInInt.getD i 0
   set ri := radIvLits.getD i ⟨0, 0⟩
@@ -400,7 +400,7 @@ theorem abs_bochnerGDeriv2_le_two_l2Half (t : ℝ) :
     rw [getD_map _ ((⟨0, 0⟩ : FixedIv), (⟨0, 0⟩ : FixedIv)) 0 _ i (by simp [hlr, hlci]; omega),
       getD_zip (⟨0, 0⟩ : FixedIv) (⟨0, 0⟩ : FixedIv) radIvLits cInIvLits i (by omega) (by omega)]
   rw [hget1, hget2]
-  have hci := htab.2.1 i hi20
+  have hci := htab.2.1 i hiN
   have habs_c : |(c : ℝ) / (dRat : ℝ)| ≤ fixedVal bochBase (max (-ci.lo) ci.hi) := by
     rw [abs_le]; unfold fixedVal
     have h1 : -((max (-ci.lo) ci.hi : Int) : ℝ) ≤ (ci.lo : ℝ) := by
@@ -411,7 +411,7 @@ theorem abs_bochnerGDeriv2_le_two_l2Half (t : ℝ) :
     · have := div_le_div_of_nonneg_right h1 hbr.le; rw [neg_div] at this; exact le_trans this hci.1
     · exact le_trans hci.2 (div_le_div_of_nonneg_right h2 hbr.le)
   have hsq : (ri.sqr bochBase).contains bochBase ((pqRadius pq) ^ 2) := by
-    simpa only [sq] using FixedIv.sqr_sound bochBase_pos (htab.1 i hi20)
+    simpa only [sq] using FixedIv.sqr_sound bochBase_pos (htab.1 i hiN)
   have hdiv := FixedIv.divNat_sound bochBase_pos (by decide : 0 < 4)
     (FixedIv.mul_sound bochBase_pos (FixedIv.point_sound bochBase (max (-ci.lo) ci.hi)) hsq)
   have hbd2 := abs_besselJ0Deriv2_le_half (pqRadius pq * t)

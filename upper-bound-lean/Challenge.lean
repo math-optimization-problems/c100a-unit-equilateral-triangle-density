@@ -11,7 +11,7 @@ Formalization of `teorth/optimizationproblems` constant `C_100a`:
 the supremum planar upper Banach density of a measurable subset of `ℝ²`
 containing no three points forming a unit-side-length equilateral triangle.
 
-Certifies `C_100a ≤ 5494172 / 10000000 = 0.5494172`.
+Certifies `C_100a ≤ 546519445 / 1000000000 = 0.546519445`.
 -/
 
 @[expose] public section
@@ -65,20 +65,20 @@ noncomputable def C_100a : ℝ :=
 
 /-- Principal statement: every measurable planar set avoiding unit equilateral triangles has
 square upper Banach density (`u + [0, L]²`, `constants/100a.md`), ball upper Banach density,
-and upper Lebesgue density at most `5494172 / 10000000`, and hence
-`C_100a_square ≤ 5494172 / 10000000` and `C_100a ≤ 5494172 / 10000000`. -/
+and upper Lebesgue density at most `546519445 / 1000000000`, and hence
+`C_100a_square ≤ 546519445 / 1000000000` and `C_100a ≤ 546519445 / 1000000000`. -/
 abbrev TargetStatement : Prop :=
   (∀ A : Set (EuclideanSpace ℝ (Fin 2)),
     MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-      squareUpperBanachDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ)) ∧
-  C_100a_square ≤ (5494172 : ℝ) / (10000000 : ℝ) ∧
+      squareUpperBanachDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ)) ∧
+  C_100a_square ≤ (546519445 : ℝ) / (1000000000 : ℝ) ∧
   (∀ A : Set (EuclideanSpace ℝ (Fin 2)),
     MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-      upperBanachDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ)) ∧
+      upperBanachDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ)) ∧
   (∀ A : Set (EuclideanSpace ℝ (Fin 2)),
     MeasurableSet A → AvoidsUnitEquilateralTriangle A →
-      upperDensity A ≤ (5494172 : ℝ) / (10000000 : ℝ)) ∧
-  C_100a ≤ (5494172 : ℝ) / (10000000 : ℝ)
+      upperDensity A ≤ (546519445 : ℝ) / (1000000000 : ℝ)) ∧
+  C_100a ≤ (546519445 : ℝ) / (1000000000 : ℝ)
 
 /-- Advertised theorem for Palomar Comparator verification. -/
 theorem c100a_upper_bound : TargetStatement := by

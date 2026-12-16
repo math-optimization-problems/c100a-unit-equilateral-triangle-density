@@ -1,22 +1,26 @@
 module
 
-public import C100a.BesselSegCheck
+public import C100a.BochnerSound
+import C100a.BochnerShard14
 
 @[expose] public section
 
 namespace C100a
 
-def bochSegs_18 : List (Int × Int) := [
-  (10485760, 10616832), (10616832, 10747904), (10747904, 10813440), (10813440, 10878976),
-  (10878976, 10911744), (10911744, 10944512), (10944512, 10977280), (10977280, 11010048),
-  (11010048, 11026432), (11026432, 11042816), (11042816, 11059200), (11059200, 11075584),
-  (11075584, 11091968), (11091968, 11108352), (11108352, 11141120), (11141120, 11173888),
-  (11173888, 11206656), (11206656, 11272192), (11272192, 11403264), (11403264, 11534336),
-  (11534336, 11796480), (11796480, 11927552), (11927552, 12058624), (12058624, 12124160),
-  (12124160, 12189696), (12189696, 12255232), (12255232, 12320768), (12320768, 12386304),
-  (12386304, 12451840), (12451840, 12517376), (12517376, 12582912), (12582912, 12713984)
-]
-
-theorem bochShardOk_18 : checkBochnerSegs 10485760 12713984 bochSegs_18 = true := by decide +kernel
+private theorem chOk_18_0 : checkBochnerSegs 9567680 9571200 [(9567680, 9569152), (9569152, 9571200)] = true := by decide +kernel
+private theorem chOk_18_1 : checkBochnerSegs 9571200 9584448 [(9571200, 9572800), (9572800, 9575296), (9575296, 9579008), (9579008, 9584448)] = true := by decide +kernel
+private theorem chOk_18_2 : checkBochnerSegs 9584448 9643648 [(9584448, 9592320), (9592320, 9603712), (9603712, 9620096), (9620096, 9643648)] = true := by decide +kernel
+private theorem chOk_18_3 : checkBochnerSegs 9643648 9901056 [(9643648, 9677632), (9677632, 9726784), (9726784, 9797952), (9797952, 9901056)] = true := by decide +kernel
+theorem bochShardOk_18 (ξ : ℝ) (hlo : fixedVal bochBase ((9567680 : Int) * gridStep) ≤ ξ) (hhi : ξ ≤ fixedVal bochBase ((9901056 : Int) * gridStep)) : 0 ≤ bochnerG ξ := by
+  by_cases hc0 : ξ ≤ fixedVal bochBase ((9571200 : Int) * gridStep)
+  · exact checkBochnerSegs_sound 9567680 9571200 _ chOk_18_0 ξ hlo hc0
+  · have hlo := le_of_not_ge hc0
+    by_cases hc1 : ξ ≤ fixedVal bochBase ((9584448 : Int) * gridStep)
+    · exact checkBochnerSegs_sound 9571200 9584448 _ chOk_18_1 ξ hlo hc1
+    · have hlo := le_of_not_ge hc1
+      by_cases hc2 : ξ ≤ fixedVal bochBase ((9643648 : Int) * gridStep)
+      · exact checkBochnerSegs_sound 9584448 9643648 _ chOk_18_2 ξ hlo hc2
+      · have hlo := le_of_not_ge hc2
+        exact checkBochnerSegs_sound 9643648 9901056 _ chOk_18_3 ξ hlo hhi
 
 end C100a
